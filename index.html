@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>주식 매매일지 & 자산 원장 (키움 · 한투)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .text-profit { color: #ef4444; }
+    .bg-profit-soft { background-color: #fef2f2; color: #dc2626; }
+    .text-loss { color: #3b82f6; }
+    .bg-loss-soft { background-color: #eff6ff; color: #2563eb; }
+    .card { background: #ffffff; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04); border: 1px solid #e2e8f0; }
+    .tab-btn.active { background: #0f172a; color: #ffffff; }
+    .tab-btn { transition: all 0.15s ease; }
+    input, select, textarea { border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    table th { font-weight: 600; color: #475569; background: #f8fafc; white-space: nowrap; }
+    table td { white-space: nowrap; }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center font-bold text-lg shadow">주</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
+          <p class="text-[11px] text-slate-400">키움증권 · 한국투자증권 통합 · 국내/해외 환율 & 수수료 자동 계산</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">CSV 내보내기</button>
+        <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">JSON 백업</button>
+        <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium cursor-pointer">
+          JSON 불러오기
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+    <!-- Nav Tabs -->
+    <div class="bg-slate-800/80 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex gap-1.5 overflow-x-auto">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">대시보드</button>
+        <button onclick="switchTab('trades')" data-tab="trades" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap">매매일지</button>
+        <button onclick="switchTab('cashflow')" data-tab="cashflow" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap">입출금 내역</button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap">월별 · 연도별 통계</button>
+        <button onclick="switchTab('market')" data-tab="market" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap">환율 · 미국 지수</button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap">설정 & 수수료</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- ===================== TAB 1: DASHBOARD ===================== -->
+    <section id="tab-dashboard" class="space-y-5">
+      <!-- Top Summary KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="card p-4">
+          <p class="text-xs text-slate-500 font-medium">총 순입금액</p>
+          <p id="kpi-net-deposit" class="text-lg sm:text-2xl font-bold mt-1">0원</p>
+          <p id="kpi-deposit-sub" class="text-[11px] text-slate-400 mt-1">입금 0 / 출금 0</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs text-slate-500 font-medium">누적 실현 순손익 (수수료·세금 차감)</p>
+          <p id="kpi-total-pnl" class="text-lg sm:text-2xl font-bold mt-1">0원</p>
+          <p id="kpi-roi" class="text-[11px] text-slate-400 mt-1">수익률 0.00%</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs text-slate-500 font-medium">총 거래 승률 / 손익비</p>
+          <p id="kpi-winrate" class="text-lg sm:text-2xl font-bold mt-1">0.0%</p>
+          <p id="kpi-rr" class="text-[11px] text-slate-400 mt-1">손익비 0.00 : 1</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs text-slate-500 font-medium">총 매매 수수료 · 세금</p>
+          <p id="kpi-total-fees" class="text-lg sm:text-2xl font-bold mt-1 text-slate-700">0원</p>
+          <p id="kpi-trade-count" class="text-[11px] text-slate-400 mt-1">총 0건 매매 완료</p>
+        </div>
+      </div>
+
+      <!-- Broker Comparison & US Indices Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">증권사별 비교 (키움 vs 한국투자)</h2>
+            <span class="text-[11px] text-slate-400">순손익 기준</span>
+          </div>
+          <div id="broker-summary-cards" class="space-y-2.5"></div>
+        </div>
+        <div class="card p-4 lg:col-span-2 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">미국 주요 지수 현황 (NASDAQ · Dow Jones)</h2>
+            <button onclick="switchTab('market')" class="text-xs text-blue-600 hover:underline font-medium">수정 / 시황 보기 →</button>
+          </div>
+          <div id="dash-indices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-4 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">월별 실현 순손익 추이</h2>
+            <select id="dash-year-filter" onchange="renderDashboard()" class="text-xs py-1 px-2"></select>
+          </div>
+          <div class="h-64"><canvas id="chart-monthly-pnl"></canvas></div>
+        </div>
+        <div class="card p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">업종별 순손익 비중</h2>
+          <div class="h-64"><canvas id="chart-sector-pnl"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: TRADES ===================== -->
+    <section id="tab-trades" class="hidden space-y-5">
+      <!-- Add Trade Form -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-slate-800">새 매매 내역 등록</h2>
+          <span id="trade-preview-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">입력 시 순손익 자동 계산</span>
+        </div>
+        <form id="trade-form" onsubmit="addTrade(event)" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">증권사</label>
+            <select id="t-broker" class="w-full" onchange="updateTradePreview()">
+              <option value="키움증권">키움증권</option>
+              <option value="한국투자증권">한국투자증권</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">시장</label>
+            <select id="t-market" class="w-full" onchange="toggleMarketFields()">
+              <option value="KR">국내주식 (KRW)</option>
+              <option value="US">해외주식 (USD)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">종목명</label>
+            <input id="t-stock" type="text" placeholder="예: 삼성전자 / NVDA" class="w-full" required />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">업종</label>
+            <input id="t-sector" type="text" list="sector-list" placeholder="예: 반도체" class="w-full" required />
+            <datalist id="sector-list">
+              <option value="반도체"></option><option value="IT/플랫폼"></option><option value="자동차"></option>
+              <option value="2차전지"></option><option value="바이오/헬스"></option><option value="금융"></option>
+              <option value="ETF"></option><option value="AI/빅테크"></option><option value="소비재"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">매수일</label>
+            <input id="t-buy-date" type="date" class="w-full" required />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">매도일</label>
+            <input id="t-sell-date" type="date" class="w-full" required />
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">수량 (주)</label>
+            <input id="t-qty" type="number" step="any" min="0.0001" placeholder="10" class="w-full" required oninput="updateTradePreview()" />
+          </div>
+          <div>
+            <label id="lbl-buy-price" class="block text-[11px] text-slate-500 mb-1 font-medium">매수단가 (원)</label>
+            <input id="t-buy-price" type="number" step="any" min="0" placeholder="70000" class="w-full" required oninput="updateTradePreview()" />
+          </div>
+          <div>
+            <label id="lbl-sell-price" class="block text-[11px] text-slate-500 mb-1 font-medium">매도단가 (원)</label>
+            <input id="t-sell-price" type="number" step="any" min="0" placeholder="75000" class="w-full" required oninput="updateTradePreview()" />
+          </div>
+          <div id="fx-buy-wrap" class="hidden">
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">매수 환율 (₩/$)</label>
+            <input id="t-fx-buy" type="number" step="any" class="w-full" oninput="updateTradePreview()" />
+          </div>
+          <div id="fx-sell-wrap" class="hidden">
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">매도 환율 (₩/$)</label>
+            <input id="t-fx-sell" type="number" step="any" class="w-full" oninput="updateTradePreview()" />
+          </div>
+          <div class="col-span-2 sm:col-span-3 lg:col-span-2">
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">매매 메모 / 감정 태그</label>
+            <input id="t-memo" type="text" placeholder="예: 계획된 익절, 추격매수 주의" class="w-full" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">매매 기록 추가</button>
+          </div>
+        </form>
+        <div id="trade-preview-detail" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap gap-x-5 gap-y-1"></div>
+      </div>
+
+      <!-- Filter Bar & Table -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center gap-2 justify-between">
+          <h2 class="text-sm font-bold text-slate-800">매매 내역 목록</h2>
+          <div class="flex flex-wrap gap-2">
+            <select id="f-broker" onchange="renderTrades()" class="text-xs py-1">
+              <option value="ALL">전체 증권사</option>
+              <option value="키움증권">키움증권</option>
+              <option value="한국투자증권">한국투자증권</option>
+            </select>
+            <select id="f-market" onchange="renderTrades()" class="text-xs py-1">
+              <option value="ALL">전체 시장</option>
+              <option value="KR">국내주식</option>
+              <option value="US">해외주식</option>
+            </select>
+            <input id="f-search" type="text" oninput="renderTrades()" placeholder="종목/업종/메모 검색" class="text-xs py-1 w-40" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 px-2">증권사</th>
+                <th class="py-2.5 px-2">시장</th>
+                <th class="py-2.5 px-2">종목명</th>
+                <th class="py-2.5 px-2">업종</th>
+                <th class="py-2.5 px-2">매수일 → 매도일</th>
+                <th class="py-2.5 px-2 text-right">수량</th>
+                <th class="py-2.5 px-2 text-right">매수단가</th>
+                <th class="py-2.5 px-2 text-right">매도단가</th>
+                <th class="py-2.5 px-2 text-right">수수료·세금(₩)</th>
+                <th class="py-2.5 px-2 text-right">실현 순손익(₩)</th>
+                <th class="py-2.5 px-2 text-right">수익률</th>
+                <th class="py-2.5 px-2">메모</th>
+                <th class="py-2.5 px-2 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="trades-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: CASHFLOW ===================== -->
+    <section id="tab-cashflow" class="hidden space-y-5">
+      <div class="card p-4 sm:p-5">
+        <h2 class="text-base font-bold text-slate-800 mb-3">입출금 내역 등록</h2>
+        <form onsubmit="addCashflow(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">날짜</label>
+            <input id="c-date" type="date" class="w-full" required />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">증권사</label>
+            <select id="c-broker" class="w-full">
+              <option value="키움증권">키움증권</option>
+              <option value="한국투자증권">한국투자증권</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">구분</label>
+            <select id="c-type" class="w-full">
+              <option value="입금">입금</option>
+              <option value="출금">출금</option>
+              <option value="배당">배당금 입금</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">금액 (원)</label>
+            <input id="c-amount" type="number" min="1" placeholder="1000000" class="w-full" required />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">메모</label>
+            <div class="flex gap-2">
+              <input id="c-memo" type="text" placeholder="예: 월급 이체" class="w-full" />
+              <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap">등록</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card p-4">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">입출금 내역 목록</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 px-3">날짜</th>
+                <th class="py-2.5 px-3">증권사</th>
+                <th class="py-2.5 px-3">구분</th>
+                <th class="py-2.5 px-3 text-right">금액</th>
+                <th class="py-2.5 px-3">메모</th>
+                <th class="py-2.5 px-3 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="cashflow-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: MONTHLY & YEARLY STATS ===================== -->
+    <section id="tab-stats" class="hidden space-y-5">
+      <div class="card p-4">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">연도별 손익 요약</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 px-3">연도</th>
+                <th class="py-2.5 px-3 text-right">거래 건수</th>
+                <th class="py-2.5 px-3 text-right">승 / 패</th>
+                <th class="py-2.5 px-3 text-right">승률</th>
+                <th class="py-2.5 px-3 text-right">총 수수료·세금</th>
+                <th class="py-2.5 px-3 text-right">실현 순손익</th>
+              </tr>
+            </thead>
+            <tbody id="stats-yearly-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">월별 손익 요약 (매도일 기준)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 px-3">연-월</th>
+                <th class="py-2.5 px-3 text-right">거래 건수</th>
+                <th class="py-2.5 px-3 text-right">승 / 패</th>
+                <th class="py-2.5 px-3 text-right">승률</th>
+                <th class="py-2.5 px-3 text-right">총 수수료·세금</th>
+                <th class="py-2.5 px-3 text-right">실현 순손익</th>
+              </tr>
+            </thead>
+            <tbody id="stats-monthly-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">종목별 순손익</h2>
+          <div class="overflow-x-auto"><table class="w-full text-xs"><tbody id="stats-stock-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+        <div class="card p-4">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">업종별 순손익</h2>
+          <div class="overflow-x-auto"><table class="w-full text-xs"><tbody id="stats-sector-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: FX & US INDICES ===================== -->
+    <section id="tab-market" class="hidden space-y-5">
+      <!-- FX Calculator -->
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-base font-bold text-slate-800">해외주식 환율 계산기 (USD ↔ KRW)</h2>
+          <span class="text-xs text-slate-500">설정된 기본 환율 기준 실시간 계산</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">적용 환율 (원 / $1)</label>
+            <input id="fx-calc-rate" type="number" step="any" class="w-full" oninput="calcFX()" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">달러 금액 (USD $)</label>
+            <input id="fx-calc-usd" type="number" step="any" value="1000" class="w-full" oninput="calcFX('usd')" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">원화 금액 (KRW ₩)</label>
+            <input id="fx-calc-krw" type="number" step="any" class="w-full" oninput="calcFX('krw')" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">증권사 선택 (예상 해외수수료)</label>
+            <select id="fx-calc-broker" class="w-full" onchange="calcFX()">
+              <option value="키움증권">키움증권</option>
+              <option value="한국투자증권">한국투자증권</option>
+            </select>
+          </div>
+        </div>
+        <div id="fx-calc-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+      </div>
+
+      <!-- US Indices Editable Panel -->
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">미국 나스닥(NASDAQ) & 다우존스(Dow Jones) 주요 내용</h2>
+            <p class="text-[11px] text-slate-500">최신 지수 수치와 당일 시황 메모를 직접 업데이트하여 저장할 수 있습니다.</p>
+          </div>
+          <button onclick="saveIndices()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">지수 정보 저장</button>
+        </div>
+        <div id="market-indices-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 6: SETTINGS & FEES ===================== -->
+    <section id="tab-settings" class="hidden space-y-5">
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">증권사별 매매수수료 · 세금 · 기본 환율 설정</h2>
+          <p class="text-xs text-slate-500 mt-0.5">매매일지에 입력하는 신규 거래는 아래 설정된 수수료율(%)로 자동 계산됩니다.</p>
+        </div>
+        <div id="settings-form-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-end justify-between gap-3">
+          <div class="w-48">
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">기본 USD/KRW 환율 (원)</label>
+            <input id="set-default-fx" type="number" step="any" class="w-full" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="resetSampleData()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">샘플 데이터 초기화</button>
+            <button onclick="saveSettings()" class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">설정 저장</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'stock_trading_journal_v2';
+
+    const DEFAULT_DATA = {
+      settings: {
+        defaultFx: 1420,
+        brokers: {
+          '키움증권': { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 },
+          '한국투자증권': { krFee: 0.014, krTax: 0.18, usFee: 0.07, secFee: 0.00278 }
+        }
+      },
+      indices: [
+        {
+          id: 'NASDAQ',
+          name: '나스닥 종합지수 (NASDAQ)',
+          value: 19850.25,
+          change: 185.40,
+          changePct: 0.94,
+          range52w: '15,222.77 ~ 20,204.58',
+          memo: 'AI 반도체 및 빅테크 실적 호조로 기술주 중심 강세 지속.'
+        },
+        {
+          id: 'DOW',
+          name: '다우존스 산업평균 (Dow Jones)',
+          value: 44120.80,
+          change: -92.15,
+          changePct: -0.21,
+          range52w: '37,611.56 ~ 45,073.63',
+          memo: '금리 경계감 속 전통 제조업·금융주 차익실현 매물 출회.'
+        }
+      ],
+      cashflows: [
+        { id: 1, date: '2025-01-05', broker: '키움증권', type: '입금', amount: 15000000, memo: '초기 투자금 입금' },
+        { id: 2, date: '2025-02-10', broker: '한국투자증권', type: '입금', amount: 10000000, memo: '해외주식 계좌 입금' },
+        { id: 3, date: '2026-01-15', broker: '키움증권', type: '입금', amount: 5000000, memo: '추가 시드 입금' },
+        { id: 4, date: '2026-03-20', broker: '한국투자증권', type: '배당', amount: 185000, memo: '미국 ETF 분배금' }
+      ],
+      trades: [
+        { id: 101, broker: '키움증권', market: 'KR', stock: '삼성전자', sector: '반도체', buyDate: '2025-03-10', sellDate: '2025-04-18', qty: 100, buyPrice: 72000, sellPrice: 78500, fxBuy: 1, fxSell: 1, memo: '실적 반등 구간 분할 익절' },
+        { id: 102, broker: '키움증권', market: 'KR', stock: 'SK하이닉스', sector: '반도체', buyDate: '2025-06-05', sellDate: '2025-07-12', qty: 20, buyPrice: 195000, sellPrice: 224000, fxBuy: 1, fxSell: 1, memo: 'HBM 수혜주 스윙' },
+        { id: 103, broker: '한국투자증권', market: 'US', stock: 'NVDA', sector: 'AI/빅테크', buyDate: '2025-08-01', sellDate: '2025-10-15', qty: 15, buyPrice: 112.5, sellPrice: 138.2, fxBuy: 1380, fxSell: 1365, memo: '실적 발표 후 분할 매도' },
+        { id: 104, broker: '키움증권', market: 'KR', stock: 'NAVER', sector: 'IT/플랫폼', buyDate: '2026-01-12', sellDate: '2026-02-04', qty: 25, buyPrice: 202000, sellPrice: 191000, fxBuy: 1, fxSell: 1, memo: '원칙 손절 라인 이탈' },
+        { id: 105, broker: '한국투자증권', market: 'KR', stock: '현대차', sector
