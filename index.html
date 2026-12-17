@@ -26,23 +26,38 @@
 
   <!-- Header -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center font-bold text-lg shadow">주</div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
-          <p class="text-[11px] text-slate-400">키움증권 · 한국투자증권 통합 · 국내/해외 환율 & 수수료 자동 계산</p>
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center font-bold text-lg shadow">주</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
+            <p class="text-[11px] text-slate-400">키움증권 · 한국투자증권 통합 · 국내/해외 환율 & 수수료 자동 계산</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">CSV 내보내기</button>
+          <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">JSON 백업</button>
+          <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium cursor-pointer">
+            JSON 불러오기
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
         </div>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">CSV 내보내기</button>
-        <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">JSON 백업</button>
-        <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium cursor-pointer">
-          JSON 불러오기
-          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-        </label>
+
+      <!-- Auto Market Data Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="market-status-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+          <span id="market-status-text" class="text-slate-200 font-medium">오늘 환율 · 미국 지수 불러오는 중...</span>
+          <span id="market-delay-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">지연 안내: 환율 약 1시간 / 지수 약 15~20분 지연</span>
+        </div>
+        <button onclick="fetchLiveMarketData(true)" id="btn-refresh-market" class="px-2.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium whitespace-nowrap">
+          ↻ 시세 새로고침
+        </button>
       </div>
     </div>
+
     <!-- Nav Tabs -->
     <div class="bg-slate-800/80 border-t border-slate-700">
       <div class="max-w-7xl mx-auto px-4 py-2 flex gap-1.5 overflow-x-auto">
@@ -94,9 +109,12 @@
           <div id="broker-summary-cards" class="space-y-2.5"></div>
         </div>
         <div class="card p-4 lg:col-span-2 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-800">미국 주요 지수 현황 (NASDAQ · Dow Jones)</h2>
-            <button onclick="switchTab('market')" class="text-xs text-blue-600 hover:underline font-medium">수정 / 시황 보기 →</button>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">미국 주요 지수 & USD/KRW 환율</h2>
+              <p id="dash-market-updated" class="text-[11px] text-slate-500">자동 조회 대기 중...</p>
+            </div>
+            <button onclick="switchTab('market')" class="text-xs text-blue-600 hover:underline font-medium">상세 / 수정 →</button>
           </div>
           <div id="dash-indices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
@@ -352,8 +370,11 @@
       <!-- FX Calculator -->
       <div class="card p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-base font-bold text-slate-800">해외주식 환율 계산기 (USD ↔ KRW)</h2>
-          <span class="text-xs text-slate-500">설정된 기본 환율 기준 실시간 계산</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-800">해외주식 환율 계산기 (USD ↔ KRW)</h2>
+            <p id="fx-auto-info" class="text-[11px] text-slate-500">오늘 환율 자동 반영 (약 1시간 지연 가능)</p>
+          </div>
+          <button onclick="fetchLiveMarketData(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">↻ 오늘 환율·지수 다시 불러오기</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div>
@@ -381,12 +402,12 @@
 
       <!-- US Indices Editable Panel -->
       <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-800">미국 나스닥(NASDAQ) & 다우존스(Dow Jones) 주요 내용</h2>
-            <p class="text-[11px] text-slate-500">최신 지수 수치와 당일 시황 메모를 직접 업데이트하여 저장할 수 있습니다.</p>
+            <p class="text-[11px] text-slate-500">자동 조회된 지수(약 15~20분 지연)가 표시되며, 시황 메모를 직접 수정·저장할 수 있습니다.</p>
           </div>
-          <button onclick="saveIndices()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">지수 정보 저장</button>
+          <button onclick="saveIndices()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">지수·메모 저장</button>
         </div>
         <div id="market-indices-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
@@ -416,7 +437,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'stock_trading_journal_v2';
+    const STORAGE_KEY = 'stock_trading_journal_v3';
 
     const DEFAULT_DATA = {
       settings: {
@@ -426,9 +447,14 @@
           '한국투자증권': { krFee: 0.014, krTax: 0.18, usFee: 0.07, secFee: 0.00278 }
         }
       },
+      marketMeta: {
+        fxUpdatedAt: null,
+        indexUpdatedAt: null
+      },
       indices: [
         {
           id: 'NASDAQ',
+          symbol: '^IXIC',
           name: '나스닥 종합지수 (NASDAQ)',
           value: 19850.25,
           change: 185.40,
@@ -438,6 +464,7 @@
         },
         {
           id: 'DOW',
+          symbol: '^DJI',
           name: '다우존스 산업평균 (Dow Jones)',
           value: 44120.80,
           change: -92.15,
@@ -468,14 +495,110 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.marketMeta) parsed.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null };
+          if (parsed.indices) {
+            parsed.indices.forEach(idx => {
+              if (!idx.symbol) idx.symbol = idx.id === 'NASDAQ' ? '^IXIC' : '^DJI';
+            });
+          }
+          return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    /* ---------------- AUTO FETCH LIVE FX & US INDICES ---------------- */
+    async function fetchLiveMarketData(manual = false) {
+      const dot = document.getElementById('market-status-dot');
+      const statusText = document.getElementById('market-status-text');
+      const btn = document.getElementById('btn-refresh-market');
+      if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse';
+      statusText.textContent = '오늘 환율 및 미국 지수(나스닥·다우) 불러오는 중...';
+
+      let fxOk = false;
+      let idxOkCount = 0;
+
+      // 1) USD/KRW 환율 자동 조회 (open.er-api.com - 무료, CORS 허용)
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates && data.rates.KRW) {
+            state.settings.defaultFx = Number(data.rates.KRW.toFixed(2));
+            state.marketMeta.fxUpdatedAt = formatTimeNow();
+            fxOk = true;
+          }
+        }
+      } catch (e) {}
+
+      // 2) 나스닥(^IXIC) & 다우존스(^DJI) 자동 조회 (Yahoo Finance Chart API via CORS proxy)
+      for (const idx of state.indices) {
+        try {
+          const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(idx.symbol)}?range=1y&interval=1d`;
+          const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+          const res = await fetch(proxyUrl);
+          if (res.ok) {
+            const json = await res.json();
+            const meta = json?.chart?.result?.[0]?.meta;
+            if (meta && meta.regularMarketPrice) {
+              const price = Number(meta.regularMarketPrice);
+              const prevClose = Number(meta.chartPreviousClose || meta.previousClose || price);
+              const chg = price - prevClose;
+              const chgPct = prevClose ? (chg / prevClose) * 100 : 0;
+              idx.value = Number(price.toFixed(2));
+              idx.change = Number(chg.toFixed(2));
+              idx.changePct = Number(chgPct.toFixed(2));
+              if (meta.fiftyTwoWeekLow && meta.fiftyTwoWeekHigh) {
+                idx.range52w = `${Number(meta.fiftyTwoWeekLow).toLocaleString('en-US', { maximumFractionDigits: 2 })} ~ ${Number(meta.fiftyTwoWeekHigh).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+              }
+              idxOkCount++;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (idxOkCount > 0) state.marketMeta.indexUpdatedAt = formatTimeNow();
+      saveState();
+
+      // Update Status Bar
+      if (fxOk && idxOkCount === state.indices.length) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        statusText.textContent = `USD/KRW ${state.settings.defaultFx.toLocaleString('ko-KR')}원 · 지수 자동 업데이트 완료 (${formatTimeNow()})`;
+      } else if (fxOk || idxOkCount > 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        statusText.textContent = `일부 업데이트 완료 — 환율 ${fxOk ? '성공' : '실패'}(${state.settings.defaultFx}원) · 지수 ${idxOkCount}/${state.indices.length} 성공`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
+        statusText.textContent = `실시간 조회 지연/실패 (저장된 값 표시: USD/KRW ${state.settings.defaultFx}원)`;
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = '↻ 시세 새로고침'; }
+
+      // Refresh visible screens
+      renderDashboard();
+      if (!document.getElementById('tab-market').classList.contains('hidden')) renderMarket();
+      if (!document.getElementById('tab-settings').classList.contains('hidden')) renderSettings();
+      if (document.getElementById('t-market').value === 'US') {
+        document.getElementById('t-fx-buy').value = state.settings.defaultFx;
+        document.getElementById('t-fx-sell').value = state.settings.defaultFx;
+        updateTradePreview();
+      }
+      if (manual && (fxOk || idxOkCount > 0)) {
+        // subtle feedback handled by status bar
+      }
     }
 
     function fmtKRW(n) {
@@ -559,9 +682,12 @@
       document.getElementById('kpi-total-fees').textContent = fmtKRWPlain(totalFees);
       document.getElementById('kpi-trade-count').textContent = `총 ${metrics.length}건 매매 완료`;
 
+      // Updated info
+      document.getElementById('dash-market-updated').textContent =
+        `기준 환율 1달러 = ${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원 · 지수 기준: ${state.marketMeta.indexUpdatedAt || '수동/초기값'} (약 15~20분 지연)`;
+
       // Broker summary
-      const brokerBox = document.getElementById('broker-summary-cards');
-      brokerBox.innerHTML = ['키움증권', '한국투자증권'].map(br => {
+      document.getElementById('broker-summary-cards').innerHTML = ['키움증권', '한국투자증권'].map(br => {
         const list = metrics.filter(m => m.broker === br);
         const bpnl = list.reduce((a, m) => a + m.netPnlKRW, 0);
         const bfee = list.reduce((a, m) => a + m.feeKRW, 0);
@@ -586,7 +712,7 @@
               <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${isUp ? 'bg-profit-soft' : 'bg-loss-soft'}">${isUp ? '▲' : '▼'} ${Math.abs(idx.changePct).toFixed(2)}%</span>
             </div>
             <p class="text-xl font-bold text-slate-900">${Number(idx.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
-            <p class="text-[11px] text-slate-500">52주 범위: ${idx.range52w}</p>
+            <p class="text-[11px] text-slate-500">전일대비 ${isUp ? '+' : ''}${Number(idx.change).toFixed(2)} · 52주: ${idx.range52w}</p>
             <p class="text-xs text-slate-600 pt-1 border-t border-slate-200">${idx.memo}</p>
           </div>
         `;
@@ -651,8 +777,8 @@
       document.getElementById('lbl-buy-price').textContent = isUS ? '매수단가 (USD $)' : '매수단가 (원)';
       document.getElementById('lbl-sell-price').textContent = isUS ? '매도단가 (USD $)' : '매도단가 (원)';
       if (isUS) {
-        if (!document.getElementById('t-fx-buy').value) document.getElementById('t-fx-buy').value = state.settings.defaultFx;
-        if (!document.getElementById('t-fx-sell').value) document.getElementById('t-fx-sell').value = state.settings.defaultFx;
+        document.getElementById('t-fx-buy').value = state.settings.defaultFx;
+        document.getElementById('t-fx-sell').value = state.settings.defaultFx;
       }
       updateTradePreview();
     }
@@ -728,7 +854,6 @@
 
       document.getElementById('trades-tbody').innerHTML = rows.length ? rows.map(t => {
         const m = calcTradeMetrics(t);
-        const unit = t.market === 'US' ? '$' : '₩';
         const pFmt = v => t.market === 'US' ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2 }) : Number(v).toLocaleString('ko-KR') + '원';
         return `
           <tr class="hover:bg-slate-50">
@@ -832,11 +957,15 @@
     /* ---------------- MARKET (FX & INDICES) ---------------- */
     function renderMarket() {
       document.getElementById('fx-calc-rate').value = state.settings.defaultFx;
+      document.getElementById('fx-auto-info').textContent = `최근 업데이트: ${state.marketMeta.fxUpdatedAt || '초기값'} (무료 환율 API 기준 약 1시간 지연 가능)`;
       calcFX('usd');
 
       document.getElementById('market-indices-editor').innerHTML = state.indices.map((idx, i) => `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <p class="text-sm font-bold text-slate-800">${idx.name}</p>
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-bold text-slate-800">${idx.name}</p>
+            <span class="text-[10px] text-slate-500">${idx.symbol}</span>
+          </div>
           <div class="grid grid-cols-3 gap-2">
             <div><label class="text-[10px] text-slate-500">현재 지수</label><input id="idx-val-${i}" type="number" step="any" value="${idx.value}" class="w-full" /></div>
             <div><label class="text-[10px] text-slate-500">등락폭</label><input id="idx-chg-${i}" type="number" step="any" value="${idx.change}" class="w-full" /></div>
@@ -875,6 +1004,7 @@
         idx.range52w = document.getElementById(`idx-rng-${i}`).value.trim();
         idx.memo = document.getElementById(`idx-memo-${i}`).value.trim();
       });
+      state.marketMeta.indexUpdatedAt = formatTimeNow() + ' (수동 수정)';
       saveState();
       alert('미국 지수 및 시황 메모가 저장되었습니다.');
     }
@@ -918,6 +1048,7 @@
       saveState();
       renderSettings();
       renderDashboard();
+      fetchLiveMarketData(false);
     }
 
     /* ---------------- BACKUP / EXPORT ---------------- */
@@ -967,6 +1098,7 @@
     document.getElementById('t-sell-date').value = today;
     document.getElementById('c-date').value = today;
     renderDashboard();
+    fetchLiveMarketData(false);
   </script>
 </body>
 </html>
