@@ -24,6 +24,19 @@
       box-shadow: 0 2px 6px rgba(15,23,42,0.06);
       border: 1px solid #e2e8f0;
     }
+    .nav-card {
+      background: #ffffff;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .nav-card:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+      box-shadow: 0 6px 14px rgba(37,99,235,0.12);
+    }
     .tab-btn.active { background: #0f172a; color: #ffffff; }
     .tab-btn { transition: all 0.15s ease; }
     input, select, textarea {
@@ -68,13 +81,13 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="flex items-center gap-3">
+        <button onclick="switchTab('dashboard')" class="flex items-center gap-3 text-left">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center font-bold text-xl shadow">주</div>
           <div>
             <h1 class="text-lg sm:text-xl font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
-            <p class="text-xs sm:text-sm text-slate-300">날짜별 매수·매도 분리 · 보유 종목 추정손익 · 콤마 자동 포맷</p>
+            <p class="text-xs sm:text-sm text-slate-300">국내·미국 지수 전광판 · 클릭 이동형 뷰 대시보드</p>
           </div>
-        </div>
+        </button>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-medium">CSV 내보내기</button>
           <button onclick="exportJSON()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-medium">JSON 백업</button>
@@ -89,102 +102,145 @@
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/95 border border-slate-700 rounded-lg px-3.5 py-2 text-xs sm:text-sm">
         <div class="flex items-center gap-2 flex-wrap">
           <span id="market-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-          <span id="market-status-text" class="text-slate-100 font-medium">오늘 환율 · 지수 · 보유시세 확인 중 (최대 5초)...</span>
-          <span id="market-delay-badge" class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold text-xs">지연 안내: 환율 약 1시간 / 지수 약 15~20분 지연</span>
+          <span id="market-status-text" class="text-slate-100 font-medium">오늘 지수·환율·보유종가 확인 중 (최대 5초)...</span>
         </div>
         <button onclick="refreshAllPrices(true)" id="btn-refresh-market" class="px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold text-xs sm:text-sm whitespace-nowrap">
-          ↻ 시세·보유가 새로고침
+          ↻ 시세 새로고침
         </button>
       </div>
     </div>
 
-    <!-- Nav Tabs -->
+    <!-- Minimal Nav Tabs -->
     <div class="bg-slate-800/90 border-t border-slate-700">
       <div class="max-w-7xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap">대시보드</button>
-        <button onclick="switchTab('holdings')" data-tab="holdings" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">보유 종목 (추정손익)</button>
-        <button onclick="switchTab('trades')" data-tab="trades" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">매매일지 (매수/매도 분리)</button>
-        <button onclick="switchTab('cashflow')" data-tab="cashflow" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">입출금 내역</button>
-        <button onclick="switchTab('stats')" data-tab="stats" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">월별 · 연도별 통계</button>
-        <button onclick="switchTab('market')" data-tab="market" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">환율 · 주요 지수</button>
-        <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">증권사 · 수수료 설정</button>
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap">🏠 대시보드</button>
+        <button onclick="switchTab('holdings')" data-tab="holdings" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">보유 종목</button>
+        <button onclick="switchTab('trades')" data-tab="trades" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">매매일지</button>
+        <button onclick="switchTab('cashflow')" data-tab="cashflow" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">입출금</button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">통계</button>
+        <button onclick="switchTab('market')" data-tab="market" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">환율 · 지수 관리</button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white whitespace-nowrap">증권사 설정</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-6">
 
-    <!-- ===================== TAB 1: DASHBOARD ===================== -->
-    <section id="tab-dashboard" class="space-y-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="card p-5">
-          <p class="text-sm text-slate-600 font-semibold">총 순입금액</p>
-          <p id="kpi-net-deposit" class="text-xl sm:text-2xl font-extrabold mt-1.5">0원</p>
-          <p id="kpi-deposit-sub" class="text-xs sm:text-sm text-slate-500 mt-1.5">입금 0 / 출금 0</p>
-        </div>
-        <div class="card p-5">
-          <p class="text-sm text-slate-600 font-semibold">누적 실현 순손익 (매도 완료분)</p>
-          <p id="kpi-total-pnl" class="text-xl sm:text-2xl font-extrabold mt-1.5">0원</p>
-          <p id="kpi-roi" class="text-xs sm:text-sm text-slate-500 mt-1.5">수익률 0.00%</p>
-        </div>
-        <div class="card p-5">
-          <p class="text-sm text-slate-600 font-semibold">보유 종목 추정 평가손익</p>
-          <p id="kpi-unrealized-pnl" class="text-xl sm:text-2xl font-extrabold mt-1.5">0원</p>
-          <p id="kpi-holdings-eval" class="text-xs sm:text-sm text-slate-500 mt-1.5">평가금액 0원 (0종목)</p>
-        </div>
-        <div class="card p-5">
-          <p class="text-sm text-slate-600 font-semibold">총 매매 수수료 · 세금</p>
-          <p id="kpi-total-fees" class="text-xl sm:text-2xl font-extrabold mt-1.5 text-slate-800">0원</p>
-          <p id="kpi-trade-count" class="text-xs sm:text-sm text-slate-500 mt-1.5">매수/매도 기록 0건</p>
-        </div>
-      </div>
+    <!-- ===================== TAB 1: DASHBOARD (전광판 + 클릭 이동 뷰 카드) ===================== -->
+    <section id="tab-dashboard" class="space-y-6">
 
-      <!-- Market Board -->
-      <div class="card p-5 space-y-3.5">
+      <!-- 1. 국내 · 미국 주요 지수 전광판 -->
+      <div class="card p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">주요 지수 전광판 (네이버 증권 우선 · 국내/미국)</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">국내 · 미국 주요 지수 전광판</h2>
             <p id="dash-market-updated" class="text-xs sm:text-sm text-slate-500 mt-0.5">자동 조회 대기 중...</p>
           </div>
-          <button onclick="switchTab('market')" class="text-sm text-blue-600 hover:underline font-semibold">지수 상세 · 시황 메모 수정 →</button>
+          <button onclick="switchTab('market')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">지수 수정 · 환율 계산 →</button>
         </div>
         <div id="dash-indices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
 
-      <!-- Broker Comparison -->
-      <div class="card p-5 space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">증권사별 실현 순손익 비교</h2>
-          <button onclick="switchTab('settings')" class="text-sm text-blue-600 hover:underline font-semibold">+ 증권사 추가하기 →</button>
+      <!-- 2. 핵심 뷰(View) 카드 — 클릭해서 상세 화면으로 이동 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900">내 투자 메뉴 (카드를 클릭해 열기)</h2>
+          <span class="text-xs sm:text-sm text-slate-500">노션 페이지처럼 필요한 화면만 눌러 들어가세요</span>
         </div>
-        <div id="broker-summary-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-      </div>
 
-      <!-- Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="card p-5 lg:col-span-2">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">월별 실현 순손익 추이 (매도일 기준)</h2>
-            <select id="dash-year-filter" onchange="renderDashboard()" class="text-sm py-1.5 px-3 font-semibold"></select>
-          </div>
-          <div class="h-72"><canvas id="chart-monthly-pnl"></canvas></div>
-        </div>
-        <div class="card p-5">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">업종별 실현 손익 규모</h2>
-          <div class="h-72"><canvas id="chart-sector-pnl"></canvas></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 보유 종목 카드 -->
+          <button onclick="switchTab('holdings')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">보유 종목 뷰</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-holdings-pnl" class="text-2xl font-extrabold text-slate-900">0원</p>
+              <p id="card-holdings-sub" class="text-sm text-slate-600 mt-1">보유 0종목 · 평가금액 0원</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">종가 입력 및 추정 평가손익 확인</p>
+          </button>
+
+          <!-- 매매일지 카드 -->
+          <button onclick="switchTab('trades')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">매매일지 뷰</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-trades-count" class="text-2xl font-extrabold text-slate-900">0건</p>
+              <p id="card-trades-sub" class="text-sm text-slate-600 mt-1">실현 순손익 0원</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">날짜별 매수/매도 입력 · 보유 종목 클릭 매도</p>
+          </button>
+
+          <!-- 통계 카드 -->
+          <button onclick="switchTab('stats')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">통계 뷰</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-stats-roi" class="text-2xl font-extrabold text-slate-900">0.00%</p>
+              <p id="card-stats-sub" class="text-sm text-slate-600 mt-1">매도 완료 0건 · 수수료 0원</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">연도별·월별·종목별·업종별 실현 손익</p>
+          </button>
+
+          <!-- 입출금 카드 -->
+          <button onclick="switchTab('cashflow')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">입출금 뷰</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-cashflow-net" class="text-2xl font-extrabold text-slate-900">0원</p>
+              <p id="card-cashflow-sub" class="text-sm text-slate-600 mt-1">입금/배당 0원 · 출금 0원</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">증권사별 시드머니·배당금 입출금 관리</p>
+          </button>
+
+          <!-- 환율·지수 관리 카드 -->
+          <button onclick="switchTab('market')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 text-xs font-extrabold">환율 · 지수</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-market-fx" class="text-2xl font-extrabold text-slate-900">1,475원</p>
+              <p class="text-sm text-slate-600 mt-1">USD/KRW 기준 환율 계산기</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">지수 수동 수정 · 시황 메모 기록</p>
+          </button>
+
+          <!-- 증권사 설정 카드 -->
+          <button onclick="switchTab('settings')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-extrabold">증권사 · 설정</span>
+              <span class="text-sm text-blue-600 font-bold">열기 →</span>
+            </div>
+            <div>
+              <p id="card-settings-count" class="text-2xl font-extrabold text-slate-900">2개 증권사</p>
+              <p id="card-settings-sub" class="text-sm text-slate-600 mt-1">키움증권 · 한국투자증권</p>
+            </div>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">증권사 추가 · 수수료율/세금률 설정</p>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ===================== TAB 2: HOLDINGS (보유 종목 추정 손익) ===================== -->
     <section id="tab-holdings" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+        <button onclick="refreshAllPrices(true)" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">↻ 오늘 종가 다시 조회</button>
+      </div>
+
       <div class="card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">보유 중인 종목 & 오늘 시세 추정 손익</h2>
-            <p class="text-sm text-slate-500 mt-0.5">매도일이 없는 미매도·보유 수량을 자동 집계합니다. '오늘 현재가' 칸에 콤마 포함 숫자를 입력하면 즉시 추정 손익이 계산됩니다.</p>
-          </div>
-          <button onclick="refreshAllPrices(true)" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">↻ 오늘 시세 다시 조회</button>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">보유 중인 종목 & 오늘 시세 추정 손익</h2>
+          <p class="text-sm text-slate-500 mt-0.5">'오늘 종가' 칸에 종가를 입력하면 즉시 추정 손익이 계산됩니다. 종목명을 클릭하면 매매일지의 매도 입력으로 바로 넘어갑니다.</p>
         </div>
 
         <div id="holdings-summary-banner" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
@@ -195,11 +251,11 @@
               <tr class="border-b-2 border-slate-200">
                 <th class="py-3 px-3">증권사</th>
                 <th class="py-3 px-3">시장</th>
-                <th class="py-3 px-3">종목명</th>
+                <th class="py-3 px-3">종목명(클릭→매도)</th>
                 <th class="py-3 px-3">업종</th>
                 <th class="py-3 px-3 text-right">보유수량</th>
                 <th class="py-3 px-3 text-right">평균매수단가</th>
-                <th class="py-3 px-3 text-right">오늘 현재가(입력/자동)</th>
+                <th class="py-3 px-3 text-right">오늘 종가(입력/조회)</th>
                 <th class="py-3 px-3 text-right">매입원금(₩)</th>
                 <th class="py-3 px-3 text-right">추정평가금액(₩)</th>
                 <th class="py-3 px-3 text-right">추정 손익(₩)</th>
@@ -214,27 +270,35 @@
 
     <!-- ===================== TAB 3: TRADES (날짜별 매수·매도 분리) ===================== -->
     <section id="tab-trades" class="hidden space-y-5">
-      <!-- CSV Batch Upload Bar -->
-      <div class="card p-4 bg-blue-50/70 border-blue-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold text-blue-900">CSV 일괄 업로드 (날짜별 매수·매도 내역 대량 등록)</h3>
-          <p class="text-xs sm:text-sm text-blue-800/80">구분 칸에 <b>매수</b> 또는 <b>매도</b>를 적어 여러 날짜의 분할 체결 내역을 한 번에 올릴 수 있습니다.</p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="downloadSampleCSV()" class="px-3.5 py-2 rounded-lg bg-white border border-blue-300 text-blue-700 hover:bg-blue-100 text-xs sm:text-sm font-bold">샘플 CSV 양식 받기</button>
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadSampleCSV()" class="px-3.5 py-2 rounded-lg bg-white border border-blue-300 text-blue-700 hover:bg-blue-50 text-xs sm:text-sm font-bold">샘플 CSV 양식</button>
           <label class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
-            CSV 파일 업로드
+            CSV 일괄 업로드
             <input type="file" accept=".csv" onchange="importCSV(event)" class="hidden" />
           </label>
         </div>
       </div>
 
+      <!-- 보유 중 종목 빠른 매도 선택 바 -->
+      <div class="card p-4 bg-amber-50/70 border-amber-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-amber-950">보유 중인 종목 빠른 선택 (클릭 시 아래 '매도' 입력칸 자동 이동)</h3>
+            <p class="text-xs sm:text-sm text-amber-900/80">전량 매도나 분할 매도할 종목 칸을 누르면 구분이 <b>매도</b>로 바뀌고 수량·단가가 자동으로 들어갑니다.</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded bg-amber-200/80 text-amber-950">보유 클릭 → 매도 자동 세팅</span>
+        </div>
+        <div id="quick-sell-holdings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
       <!-- Add Single Buy or Sell Entry Form -->
-      <div class="card p-5">
+      <div id="trade-form-card" class="card p-5">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900">날짜별 매수 / 매도 내역 등록</h2>
-            <p class="text-xs sm:text-sm text-slate-500">아직 팔지 않은 종목은 <b>매도일 없이 매수만 입력</b>하면 됩니다. 종목명 입력 시 기억된 업종이 자동 추천됩니다.</p>
+            <p class="text-xs sm:text-sm text-slate-500">아직 팔지 않은 종목은 매도일 없이 <b>매수</b>로만 등록하면 보유 종목에 잡힙니다.</p>
           </div>
           <span id="trade-preview-badge" class="text-sm px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">입력 시 금액·손익 자동 계산</span>
         </div>
@@ -264,7 +328,7 @@
           </div>
           <div>
             <label class="block text-xs sm:text-sm text-slate-600 mb-1 font-semibold">종목명 (티커/종목)</label>
-            <input id="t-stock" type="text" list="known-stocks-list" placeholder="예: 나노신소재 / 삼성전자" class="w-full" required oninput="onBrokerOrStockChange()" />
+            <input id="t-stock" type="text" list="known-stocks-list" placeholder="예: 나노신소재 / 에코프로" class="w-full" required oninput="onBrokerOrStockChange()" />
             <datalist id="known-stocks-list"></datalist>
           </div>
           <div>
@@ -291,7 +355,7 @@
           </div>
           <div class="col-span-2 sm:col-span-2 lg:col-span-2">
             <label class="block text-xs sm:text-sm text-slate-600 mb-1 font-semibold">매매 메모</label>
-            <input id="t-memo" type="text" placeholder="예: 1차 매수 (미매도 보유)" class="w-full" />
+            <input id="t-memo" type="text" placeholder="예: 1차 매수 또는 분할매도" class="w-full" />
           </div>
           <div class="flex items-end">
             <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">내역 추가</button>
@@ -346,6 +410,9 @@
 
     <!-- ===================== TAB 4: CASHFLOW ===================== -->
     <section id="tab-cashflow" class="hidden space-y-5">
+      <div>
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+      </div>
       <div class="card p-5">
         <h2 class="text-lg font-bold text-slate-900 mb-3.5">입출금 내역 등록</h2>
         <form onsubmit="addCashflow(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
@@ -401,6 +468,25 @@
 
     <!-- ===================== TAB 5: MONTHLY & YEARLY STATS ===================== -->
     <section id="tab-stats" class="hidden space-y-5">
+      <div>
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+      </div>
+
+      <!-- Charts inside Stats tab -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-5 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">월별 실현 순손익 추이 (매도일 기준)</h2>
+            <select id="stats-year-filter" onchange="renderStats()" class="text-sm py-1.5 px-3 font-semibold"></select>
+          </div>
+          <div class="h-72"><canvas id="chart-monthly-pnl"></canvas></div>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">업종별 실현 손익 규모</h2>
+          <div class="h-72"><canvas id="chart-sector-pnl"></canvas></div>
+        </div>
+      </div>
+
       <div class="card p-5">
         <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">연도별 실현 손익 요약 (매도일 기준)</h2>
         <div class="overflow-x-auto">
@@ -453,6 +539,9 @@
 
     <!-- ===================== TAB 6: FX & INDICES ===================== -->
     <section id="tab-market" class="hidden space-y-5">
+      <div>
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+      </div>
       <div class="card p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
@@ -496,6 +585,9 @@
 
     <!-- ===================== TAB 7: SETTINGS & BROKERS ===================== -->
     <section id="tab-settings" class="hidden space-y-5">
+      <div>
+        <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+      </div>
       <div class="card p-5 space-y-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">새 증권사 추가 등록 (공모주 청약 · 분산 계좌용)</h2>
@@ -540,45 +632,48 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'stock_trading_journal_v8';
+    const STORAGE_KEY = 'stock_trading_journal_v10';
 
-    // 대표 종목 업종 힌트 (사용자가 입력한 종목·증권사 업종이 우선 적용됨)
-    const KNOWN_STOCK_SECTORS = {
-      '나노신소재': '2차전지/소재',
-      '에코프로비엠': '2차전지/소재',
-      '에코프로': '2차전지/소재',
-      '포스코퓨처엠': '2차전지/소재',
-      '삼성전자': '반도체',
-      'SK하이닉스': '반도체',
-      '한미반도체': '반도체',
-      'NAVER': 'IT/플랫폼',
-      '카카오': 'IT/플랫폼',
-      '현대차': '자동차',
-      '기아': '자동차',
-      '삼성바이오로직스': '바이오/헬스',
-      '알테오젠': '바이오/헬스',
-      'KB금융': '금융',
-      '신한지주': '금융',
-      'NVDA': 'AI/빅테크',
-      'AAPL': 'AI/빅테크',
-      'TSLA': '자동차',
-      'QQQ': 'ETF',
-      'SPY': 'ETF'
+    const STOCK_CODE_MAP = {
+      '나노신소재': { code: '121600', market: 'KR', sector: '2차전지/소재' },
+      '에코프로': { code: '086520', market: 'KR', sector: '2차전지/소재' },
+      '에코프로비엠': { code: '247540', market: 'KR', sector: '2차전지/소재' },
+      '포스코퓨처엠': { code: '003670', market: 'KR', sector: '2차전지/소재' },
+      '삼성전자': { code: '005930', market: 'KR', sector: '반도체' },
+      'SK하이닉스': { code: '000660', market: 'KR', sector: '반도체' },
+      '한미반도체': { code: '042700', market: 'KR', sector: '반도체' },
+      'NAVER': { code: '035420', market: 'KR', sector: 'IT/플랫폼' },
+      '네이버': { code: '035420', market: 'KR', sector: 'IT/플랫폼' },
+      '카카오': { code: '035720', market: 'KR', sector: 'IT/플랫폼' },
+      '현대차': { code: '005380', market: 'KR', sector: '자동차' },
+      '기아': { code: '000270', market: 'KR', sector: '자동차' },
+      '삼성바이오로직스': { code: '207940', market: 'KR', sector: '바이오/헬스' },
+      '알테오젠': { code: '196170', market: 'KR', sector: '바이오/헬스' },
+      'KB금융': { code: '105560', market: 'KR', sector: '금융' },
+      '신한지주': { code: '055550', market: 'KR', sector: '금융' },
+      'NVDA': { code: 'NVDA', market: 'US', sector: 'AI/빅테크' },
+      'AAPL': { code: 'AAPL', market: 'US', sector: 'AI/빅테크' },
+      'TSLA': { code: 'TSLA', market: 'US', sector: '자동차' },
+      'QQQ': { code: 'QQQ', market: 'US', sector: 'ETF' },
+      'SPY': { code: 'SPY', market: 'US', sector: 'ETF' }
     };
 
+    const KNOWN_STOCK_SECTORS = Object.fromEntries(
+      Object.entries(STOCK_CODE_MAP).map(([k, v]) => [k, v.sector])
+    );
+
     const DEFAULT_INDICES = [
-      { id: 'KOSPI', naverCode: 'KOSPI', symbol: '^KS11', name: '코스피 (KOSPI)', tag: '국내·네이버', value: 5154.00, change: 114.31, changePct: 2.27, range52w: '4,200.00 ~ 9,114.55', memo: '네이버 증권 우선 연동 · 5,100선 흐름.' },
-      { id: 'KOSDAQ', naverCode: 'KOSDAQ', symbol: '^KQ11', name: '코스닥 (KOSDAQ)', tag: '국내·네이버', value: 785.40, change: -5.20, changePct: -0.66, range52w: '680.10 ~ 920.50', memo: '네이버 증권 우선 연동 · 종목별 순환매.' },
-      { id: 'NASDAQ', naverCode: null, symbol: '^IXIC', name: '나스닥 (NASDAQ)', tag: '미국', value: 19850.25, change: 185.40, changePct: 0.94, range52w: '15,222.77 ~ 20,204.58', memo: 'AI 반도체·빅테크 실적 호조로 기술주 강세.' },
-      { id: 'DOW', naverCode: null, symbol: '^DJI', name: '다우존스 (Dow Jones)', tag: '미국', value: 44120.80, change: -92.15, changePct: -0.21, range52w: '37,611.56 ~ 45,073.63', memo: '금리 경계감 속 전통 제조업·금융주 혼조.' },
-      { id: 'SP500', naverCode: null, symbol: '^GSPC', name: 'S&P 500', tag: '미국', value: 6045.50, change: 28.10, changePct: 0.47, range52w: '4,953.56 ~ 6,099.97', memo: '대형 우량주 중심 완만한 상승세 유지.' }
+      { id: 'KOSPI', naverCode: 'KOSPI', symbol: '^KS11', name: '코스피 (KOSPI)', tag: '국내', value: 5154.00, change: 114.31, changePct: 2.27, range52w: '4,200.00 ~ 9,114.55', memo: '국내 대표 지수' },
+      { id: 'KOSDAQ', naverCode: 'KOSDAQ', symbol: '^KQ11', name: '코스닥 (KOSDAQ)', tag: '국내', value: 785.40, change: -5.20, changePct: -0.66, range52w: '680.10 ~ 920.50', memo: '국내 성장주 지수' },
+      { id: 'NASDAQ', naverCode: null, symbol: '^IXIC', name: '나스닥 (NASDAQ)', tag: '미국', value: 19850.25, change: 185.40, changePct: 0.94, range52w: '15,222.77 ~ 20,204.58', memo: '미국 기술주 중심' },
+      { id: 'DOW', naverCode: null, symbol: '^DJI', name: '다우존스 (Dow Jones)', tag: '미국', value: 44120.80, change: -92.15, changePct: -0.21, range52w: '37,611.56 ~ 45,073.63', memo: '미국 우량주 중심' },
+      { id: 'SP500', naverCode: null, symbol: '^GSPC', name: 'S&P 500', tag: '미국', value: 6045.50, change: 28.10, changePct: 0.47, range52w: '4,953.56 ~ 6,099.97', memo: '미국 대형주 종합' }
     ];
 
     const DEFAULT_TRADES = [
       { id: 1001, date: '2025-03-10', side: 'BUY', broker: '키움증권', market: 'KR', stock: '삼성전자', sector: '반도체', qty: 60, price: 71000, fx: 1, memo: '1차 분할매수' },
       { id: 1002, date: '2025-03-25', side: 'BUY', broker: '키움증권', market: 'KR', stock: '삼성전자', sector: '반도체', qty: 40, price: 73500, fx: 1, memo: '2차 분할매수' },
-      { id: 1003, date: '2025-04-18', side: 'SELL', broker: '키움증권', market: 'KR', stock: '삼성전자', sector: '반도체', qty: 100, price: 78500, fx: 1, memo: '전량 매도 익절' },
-      { id: 1004, date: '2026-08-10', side: 'BUY', broker: '키움증권', market: 'KR', stock: 'SK하이닉스', sector: '반도체', qty: 10, price: 210000, fx: 1, memo: '보유분 1차 매수 (미매도)' }
+      { id: 1003, date: '2025-04-18', side: 'SELL', broker: '키움증권', market: 'KR', stock: '삼성전자', sector: '반도체', qty: 100, price: 78500, fx: 1, memo: '전량 매도 익절' }
     ];
 
     const DEFAULT_DATA = {
@@ -591,9 +686,7 @@
       },
       marketMeta: { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '초기값' },
       indices: JSON.parse(JSON.stringify(DEFAULT_INDICES)),
-      currentPrices: {
-        '키움증권__KR__SK하이닉스': 235000
-      },
+      currentPrices: {},
       stockSectorMap: { ...KNOWN_STOCK_SECTORS },
       brokerLastSectorMap: {},
       cashflows: [
@@ -607,12 +700,10 @@
     let monthlyChart = null;
     let sectorChart = null;
 
-    /* ---------------- 콤마 유틸리티 ---------------- */
     function parseNum(v) {
       if (v === undefined || v === null || v === '') return NaN;
       return parseFloat(String(v).replace(/,/g, '').replace(/\+/g, '').trim());
     }
-
     function formatCommaString(val, allowDecimal = true) {
       if (val === undefined || val === null) return '';
       let raw = String(val).replace(/,/g, '').replace(/[^0-9.]/g, '');
@@ -624,30 +715,23 @@
       }
       const parts = raw.split('.');
       const intPart = parts[0] ? Number(parts[0]).toLocaleString('ko-KR') : '0';
-      if (parts.length > 1) {
-        return `${intPart}.${parts[1].slice(0, 4)}`;
-      }
-      return intPart;
+      return parts.length > 1 ? `${intPart}.${parts[1].slice(0, 4)}` : intPart;
     }
-
     function formatCommaInput(el, allowDecimal = true) {
       const formatted = formatCommaString(el.value, allowDecimal);
       if (el.value !== formatted) el.value = formatted;
     }
-
     function fmtQty(n) {
       const num = Number(n) || 0;
       return Number.isInteger(num) ? num.toLocaleString('ko-KR') : num.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
     }
-
     function fmtKRW(n) { return (n > 0 ? '+' : '') + Math.round(n).toLocaleString('ko-KR') + '원'; }
     function fmtKRWPlain(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
     function pnlClass(n) { return n > 0 ? 'text-profit' : (n < 0 ? 'text-loss' : 'text-slate-700'); }
 
-    /* ---------------- 상태 로드 및 업종 자동 추천 ---------------- */
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v7') || localStorage.getItem('stock_trading_journal_v6');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v9') || localStorage.getItem('stock_trading_journal_v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!parsed.marketMeta) parsed.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '저장값' };
@@ -659,75 +743,50 @@
             const old = existingMap.get(def.id);
             return old ? { ...def, ...old, naverCode: def.naverCode, symbol: def.symbol, tag: def.tag } : { ...def };
           });
-          if (Array.isArray(parsed.trades) && parsed.trades.length && !parsed.trades[0].side) {
-            const converted = [];
-            parsed.trades.forEach((t, idx) => {
-              converted.push({
-                id: (t.id || Date.now()) + idx * 2,
-                date: t.buyDate || t.sellDate || '2026-01-01',
-                side: 'BUY',
-                broker: t.broker || '키움증권',
-                market: t.market || 'KR',
-                stock: t.stock,
-                sector: t.sector || '기타',
-                qty: Number(t.qty) || 1,
-                price: Number(t.buyPrice) || 0,
-                fx: t.market === 'US' ? (Number(t.fxBuy) || 1420) : 1,
-                memo: t.memo || ''
-              });
-              if (t.sellDate && Number(t.sellPrice) > 0) {
-                converted.push({
-                  id: (t.id || Date.now()) + idx * 2 + 1,
-                  date: t.sellDate,
-                  side: 'SELL',
-                  broker: t.broker || '키움증권',
-                  market: t.market || 'KR',
-                  stock: t.stock,
-                  sector: t.sector || '기타',
-                  qty: Number(t.qty) || 1,
-                  price: Number(t.sellPrice) || 0,
-                  fx: t.market === 'US' ? (Number(t.fxSell) || 1420) : 1,
-                  memo: t.memo || ''
-                });
-              }
-            });
-            parsed.trades = converted;
-          }
+          if (!Array.isArray(parsed.trades)) parsed.trades = [];
           return parsed;
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function resolveStockCode(stockName, market = 'KR') {
+      const s = (stockName || '').trim();
+      if (/^\d{6}$/.test(s)) return s;
+      if (STOCK_CODE_MAP[s]) return STOCK_CODE_MAP[s].code;
+      const foundKey = Object.keys(STOCK_CODE_MAP).find(k => k.toLowerCase() === s.toLowerCase());
+      if (foundKey) return STOCK_CODE_MAP[foundKey].code;
+      if (market === 'US' && /^[A-Za-z.]{1,6}$/.test(s)) return s.toUpperCase();
+      return null;
     }
-
     function recommendSector(stockName, brokerName) {
       const s = (stockName || '').trim();
-      // 1) 과거 매매기록에 같은 종목명이 있으면 그 업종 우선
       const prevTrade = state.trades.find(t => (t.stock || '').trim().toLowerCase() === s.toLowerCase() && t.sector);
       if (prevTrade) return prevTrade.sector;
-      // 2) 기억된 종목별 업종 사전
       if (s && state.stockSectorMap[s]) return state.stockSectorMap[s];
       const matchedKey = Object.keys(state.stockSectorMap).find(k => k.toLowerCase() === s.toLowerCase());
       if (matchedKey) return state.stockSectorMap[matchedKey];
-      // 3) 해당 증권사에서 최근 사용한 업종
       if (brokerName && state.brokerLastSectorMap[brokerName]) return state.brokerLastSectorMap[brokerName];
       return '';
     }
-
     function onBrokerOrStockChange() {
       const stockEl = document.getElementById('t-stock');
       const brokerEl = document.getElementById('t-broker');
       const sectorEl = document.getElementById('t-sector');
+      const marketEl = document.getElementById('t-market');
       if (stockEl && sectorEl) {
-        const rec = recommendSector(stockEl.value, brokerEl?.value);
+        const s = stockEl.value.trim();
+        const rec = recommendSector(s, brokerEl?.value);
         if (rec) sectorEl.value = rec;
+        const mapped = STOCK_CODE_MAP[s] || Object.values(STOCK_CODE_MAP).find(m => m.code.toLowerCase() === s.toLowerCase());
+        if (mapped && marketEl && marketEl.value !== mapped.market) {
+          marketEl.value = mapped.market;
+          toggleSideAndMarket();
+        }
       }
       updateTradePreview();
     }
-
     function rememberSectorSelection() {
       const stock = (document.getElementById('t-stock')?.value || '').trim();
       const broker = document.getElementById('t-broker')?.value || '';
@@ -735,22 +794,13 @@
       if (stock && sector) state.stockSectorMap[stock] = sector;
       if (broker && sector) state.brokerLastSectorMap[broker] = sector;
     }
-
     function refreshStockDatalist() {
       const dl = document.getElementById('known-stocks-list');
       if (!dl) return;
-      const allStocks = new Set([
-        ...Object.keys(KNOWN_STOCK_SECTORS),
-        ...Object.keys(state.stockSectorMap || {}),
-        ...state.trades.map(t => t.stock).filter(Boolean)
-      ]);
+      const allStocks = new Set([...Object.keys(STOCK_CODE_MAP), ...Object.keys(state.stockSectorMap || {}), ...state.trades.map(t => t.stock).filter(Boolean)]);
       dl.innerHTML = [...allStocks].map(st => `<option value="${st}"></option>`).join('');
     }
-
-    function getBrokerNames() {
-      return Object.keys(state.settings.brokers);
-    }
-
+    function getBrokerNames() { return Object.keys(state.settings.brokers); }
     function syncBrokerSelects() {
       const names = getBrokerNames();
       const opts = names.map(n => `<option value="${n}">${n}</option>`).join('');
@@ -761,53 +811,28 @@
         el.innerHTML = (includeAll ? `<option value="ALL">전체 증권사</option>` : '') + opts;
         if (prev && (names.includes(prev) || (includeAll && prev === 'ALL'))) el.value = prev;
       };
-      setOptions('t-broker');
-      setOptions('c-broker');
-      setOptions('fx-calc-broker');
-      setOptions('f-broker', true);
+      setOptions('t-broker'); setOptions('c-broker'); setOptions('fx-calc-broker'); setOptions('f-broker', true);
     }
-
     function formatTimeNow() {
-      const d = new Date();
-      return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
-
     async function fetchWithTimeout(url, timeoutMs = 5000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        return res;
-      } catch (e) {
-        clearTimeout(timer);
-        throw e;
-      }
+      try { const res = await fetch(url, { signal: controller.signal }); clearTimeout(timer); return res; }
+      catch (e) { clearTimeout(timer); throw e; }
     }
 
-    /* ---------------- 포지션·매도 실현손익·보유 추정손익 계산 ---------------- */
     function computePositionsAndTrades() {
       const bMap = state.settings.brokers;
       const defaultFx = state.settings.defaultFx || 1475;
       const chronological = [...state.trades].sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.id - b.id);
-
       const posMap = {};
       const tradeResults = new Map();
 
       for (const t of chronological) {
         const key = `${t.broker}__${t.market}__${t.stock}`;
-        if (!posMap[key]) {
-          posMap[key] = {
-            key,
-            broker: t.broker,
-            market: t.market,
-            stock: t.stock,
-            sector: t.sector,
-            qty: 0,
-            avgPrice: 0,
-            avgFx: defaultFx
-          };
-        }
+        if (!posMap[key]) posMap[key] = { key, broker: t.broker, market: t.market, stock: t.stock, sector: t.sector, qty: 0, avgPrice: 0, avgFx: defaultFx };
         const pos = posMap[key];
         pos.sector = t.sector || pos.sector;
         const b = bMap[t.broker] || { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 };
@@ -817,149 +842,99 @@
           const buyAmtKRW = t.qty * t.price * fx;
           const buyFeeKRW = buyAmtKRW * ((t.market === 'KR' ? b.krFee : b.usFee) / 100);
           const newQty = pos.qty + t.qty;
-
           if (t.market === 'US') {
             const totalPrevUsd = pos.qty * pos.avgPrice;
             const newUsd = totalPrevUsd + t.qty * t.price;
             pos.avgPrice = newQty > 0 ? newUsd / newQty : 0;
             pos.avgFx = newUsd > 0 ? (pos.qty * pos.avgPrice * pos.avgFx + t.qty * t.price * fx) / newUsd : fx;
           } else {
-            const totalPrevCostKRW = pos.qty * pos.avgPrice;
-            const newTotalCostKRW = totalPrevCostKRW + buyAmtKRW + buyFeeKRW;
-            pos.avgPrice = newQty > 0 ? newTotalCostKRW / newQty : 0;
+            pos.avgPrice = newQty > 0 ? (pos.qty * pos.avgPrice + buyAmtKRW + buyFeeKRW) / newQty : 0;
           }
           pos.qty = newQty;
-
-          tradeResults.set(t.id, {
-            amountKRW: buyAmtKRW,
-            feeKRW: buyFeeKRW,
-            realizedPnlKRW: null
-          });
+          tradeResults.set(t.id, { amountKRW: buyAmtKRW, feeKRW: buyFeeKRW, realizedPnlKRW: null });
         } else {
           const sellQty = Math.min(t.qty, pos.qty > 0 ? pos.qty : t.qty);
           const sellAmtKRW = t.qty * t.price * fx;
-          const sellFeeKRW = t.market === 'KR'
-            ? sellAmtKRW * ((b.krFee + b.krTax) / 100)
-            : sellAmtKRW * ((b.usFee + b.secFee) / 100);
-
-          const costBasisKRW = t.market === 'US'
-            ? sellQty * pos.avgPrice * (pos.avgFx || fx)
-            : sellQty * pos.avgPrice;
-
+          const sellFeeKRW = t.market === 'KR' ? sellAmtKRW * ((b.krFee + b.krTax) / 100) : sellAmtKRW * ((b.usFee + b.secFee) / 100);
+          const costBasisKRW = t.market === 'US' ? sellQty * pos.avgPrice * (pos.avgFx || fx) : sellQty * pos.avgPrice;
           const realizedPnlKRW = (sellAmtKRW - costBasisKRW) - sellFeeKRW;
           pos.qty = Math.max(0, pos.qty - t.qty);
           if (pos.qty === 0) pos.avgPrice = 0;
-
-          tradeResults.set(t.id, {
-            amountKRW: sellAmtKRW,
-            feeKRW: sellFeeKRW,
-            realizedPnlKRW
-          });
+          tradeResults.set(t.id, { amountKRW: sellAmtKRW, feeKRW: sellFeeKRW, realizedPnlKRW });
         }
       }
 
       const holdings = Object.values(posMap).filter(p => p.qty > 0.00001).map(p => {
-        const curPrice = Number(state.currentPrices[p.key]) || p.avgPrice;
+        const hasSavedPrice = state.currentPrices[p.key] !== undefined && state.currentPrices[p.key] !== null;
+        const curPrice = hasSavedPrice ? Number(state.currentPrices[p.key]) : p.avgPrice;
         const fxNow = p.market === 'US' ? defaultFx : 1;
         const fxBuy = p.market === 'US' ? (p.avgFx || defaultFx) : 1;
         const costKRW = p.qty * p.avgPrice * fxBuy;
         const evalKRW = p.qty * curPrice * fxNow;
         const unrealizedPnlKRW = evalKRW - costKRW;
         const unrealizedRoi = costKRW > 0 ? (unrealizedPnlKRW / costKRW) * 100 : 0;
-        return { ...p, curPrice, costKRW, evalKRW, unrealizedPnlKRW, unrealizedRoi };
+        return { ...p, curPrice, hasSavedPrice, costKRW, evalKRW, unrealizedPnlKRW, unrealizedRoi };
       });
-
       return { holdings, tradeResults };
     }
 
-    /* ---------------- 시세 조회 (네이버 우선 + 5초 백업) ---------------- */
+    async function fetchJsonWithProxies(targetUrl) {
+      const candidates = [targetUrl, `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`];
+      for (const u of candidates) {
+        try { const res = await fetchWithTimeout(u, 5000); if (!res.ok) continue; return await res.json(); } catch (e) {}
+      }
+      return null;
+    }
     async function tryNaverIndex(naverCode) {
       if (!naverCode) return false;
-      const res = await fetchWithTimeout(`https://m.stock.naver.com/api/index/${encodeURIComponent(naverCode)}/basic`, 5000);
-      if (!res.ok) return false;
-      const data = await res.json();
+      const data = await fetchJsonWithProxies(`https://m.stock.naver.com/api/index/${encodeURIComponent(naverCode)}/basic`);
+      if (!data) return false;
       const price = parseNum(data?.closePrice);
       const chg = parseNum(data?.compareToPreviousClosePrice);
       const pct = parseNum(data?.fluctuationsRatio);
       if (!isNaN(price) && price > 0) {
-        return {
-          value: Number(price.toFixed(2)),
-          change: !isNaN(chg) ? Number(chg.toFixed(2)) : 0,
-          changePct: !isNaN(pct) ? Number(pct.toFixed(2)) : 0,
-          range52w: (data?.highPriceOf52Weeks && data?.lowPriceOf52Weeks)
-            ? `${data.lowPriceOf52Weeks} ~ ${data.highPriceOf52Weeks}`
-            : null,
-          source: '네이버 증권'
-        };
+        return { value: Number(price.toFixed(2)), change: !isNaN(chg) ? Number(chg.toFixed(2)) : 0, changePct: !isNaN(pct) ? Number(pct.toFixed(2)) : 0, range52w: (data?.highPriceOf52Weeks && data?.lowPriceOf52Weeks) ? `${data.lowPriceOf52Weeks} ~ ${data.highPriceOf52Weeks}` : null };
       }
       return false;
     }
-
     async function tryYahooQuote(symbol) {
-      const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1y&interval=1d`;
-      const proxies = [
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-      ];
-      for (const pUrl of proxies) {
-        try {
-          const res = await fetchWithTimeout(pUrl, 5000);
-          if (!res.ok) continue;
-          const json = await res.json();
-          const meta = json?.chart?.result?.[0]?.meta;
-          if (meta?.regularMarketPrice) {
-            const price = Number(meta.regularMarketPrice);
-            const prevClose = Number(meta.chartPreviousClose || meta.previousClose || price);
-            return {
-              price: Number(price.toFixed(2)),
-              change: Number((price - prevClose).toFixed(2)),
-              changePct: Number((prevClose ? ((price - prevClose) / prevClose) * 100 : 0).toFixed(2)),
-              range52w: (meta.fiftyTwoWeekLow && meta.fiftyTwoWeekHigh)
-                ? `${Number(meta.fiftyTwoWeekLow).toLocaleString('en-US', { maximumFractionDigits: 2 })} ~ ${Number(meta.fiftyTwoWeekHigh).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-                : null
-            };
-          }
-        } catch (e) {}
+      const json = await fetchJsonWithProxies(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1y&interval=1d`);
+      const meta = json?.chart?.result?.[0]?.meta;
+      if (meta?.regularMarketPrice) {
+        const price = Number(meta.regularMarketPrice);
+        const prevClose = Number(meta.chartPreviousClose || meta.previousClose || price);
+        return { price: Number(price.toFixed(2)), change: Number((price - prevClose).toFixed(2)), changePct: Number((prevClose ? ((price - prevClose) / prevClose) * 100 : 0).toFixed(2)), range52w: (meta.fiftyTwoWeekLow && meta.fiftyTwoWeekHigh) ? `${Number(meta.fiftyTwoWeekLow).toLocaleString('en-US', { maximumFractionDigits: 2 })} ~ ${Number(meta.fiftyTwoWeekHigh).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : null };
       }
       return null;
     }
-
     async function tryNaverFx() {
-      try {
-        const res = await fetchWithTimeout('https://m.stock.naver.com/api/marketindex/marketIndex/FX_USDKRW', 5000);
-        if (res.ok) {
-          const data = await res.json();
-          const rate = parseNum(data?.currentPrice || data?.closePrice);
-          if (!isNaN(rate) && rate > 500) return { rate: Number(rate.toFixed(2)), source: '네이버 증권' };
-        }
-      } catch (e) {}
-      try {
-        const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 5000);
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.rates?.KRW) return { rate: Number(Number(data.rates.KRW).toFixed(2)), source: '백업(ER-API)' };
-        }
-      } catch (e) {}
+      const naverData = await fetchJsonWithProxies('https://m.stock.naver.com/api/marketindex/marketIndex/FX_USDKRW');
+      if (naverData) { const rate = parseNum(naverData?.currentPrice || naverData?.closePrice); if (!isNaN(rate) && rate > 500) return { rate: Number(rate.toFixed(2)), source: '네이버 증권' }; }
+      const erData = await fetchJsonWithProxies('https://open.er-api.com/v6/latest/USD');
+      if (erData?.rates?.KRW) return { rate: Number(Number(erData.rates.KRW).toFixed(2)), source: '백업(ER-API)' };
       return null;
     }
-
     async function fetchHoldingsCurrentPrices() {
       const { holdings } = computePositionsAndTrades();
+      let fetchedCount = 0;
       for (const h of holdings) {
+        const code = resolveStockCode(h.stock, h.market);
         if (h.market === 'US') {
-          const q = await tryYahooQuote(h.stock.toUpperCase());
-          if (q && q.price > 0) state.currentPrices[h.key] = q.price;
-        } else if (/^\d{6}$/.test(h.stock.trim())) {
-          try {
-            const res = await fetchWithTimeout(`https://m.stock.naver.com/api/stock/${h.stock.trim()}/basic`, 5000);
-            if (res.ok) {
-              const d = await res.json();
-              const p = parseNum(d?.closePrice);
-              if (!isNaN(p) && p > 0) state.currentPrices[h.key] = p;
+          const q = await tryYahooQuote(code || h.stock.toUpperCase());
+          if (q && q.price > 0) { state.currentPrices[h.key] = q.price; fetchedCount++; }
+        } else if (code && /^\d{6}$/.test(code)) {
+          const naverData = await fetchJsonWithProxies(`https://m.stock.naver.com/api/stock/${code}/basic`);
+          let p = parseNum(naverData?.closePrice);
+          if (isNaN(p) || p <= 0) {
+            for (const suffix of ['.KQ', '.KS']) {
+              const yq = await tryYahooQuote(`${code}${suffix}`);
+              if (yq && yq.price > 0) { p = yq.price; break; }
             }
-          } catch (e) {}
+          }
+          if (!isNaN(p) && p > 0) { state.currentPrices[h.key] = p; fetchedCount++; }
         }
       }
+      return { total: holdings.length, fetchedCount };
     }
 
     async function refreshAllPrices(manual = false) {
@@ -968,58 +943,38 @@
       const btn = document.getElementById('btn-refresh-market');
       if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
       dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block animate-pulse';
-      statusText.textContent = '네이버 증권 우선 조회 중 (최대 5초 내 백업 전환)...';
+      statusText.textContent = '지수·환율·보유종가 확인 중 (최대 5초)...';
 
-      let fxInfo = null;
-      let naverHit = 0;
-      let idxOkCount = 0;
-
+      let fxInfo = null, idxOkCount = 0, holdingResult = { total: 0, fetchedCount: 0 };
       await Promise.all([
         (async () => {
           fxInfo = await tryNaverFx();
-          if (fxInfo) {
-            state.settings.defaultFx = fxInfo.rate;
-            state.marketMeta.fxUpdatedAt = formatTimeNow();
-            state.marketMeta.sourceLabel = fxInfo.source;
-            if (fxInfo.source.includes('네이버')) naverHit++;
-          }
+          if (fxInfo) { state.settings.defaultFx = fxInfo.rate; state.marketMeta.fxUpdatedAt = formatTimeNow(); state.marketMeta.sourceLabel = fxInfo.source; }
         })(),
         ...state.indices.map(async (idx) => {
-          let result = false;
-          if (idx.naverCode) {
-            try { result = await tryNaverIndex(idx.naverCode); } catch (e) { result = false; }
-            if (result) naverHit++;
-          }
+          let result = idx.naverCode ? await tryNaverIndex(idx.naverCode).catch(() => false) : false;
           if (!result) {
             const yq = await tryYahooQuote(idx.symbol);
             if (yq) result = { value: yq.price, change: yq.change, changePct: yq.changePct, range52w: yq.range52w };
           }
-          if (result) {
-            idx.value = result.value;
-            idx.change = result.change;
-            idx.changePct = result.changePct;
-            if (result.range52w) idx.range52w = result.range52w;
-            idxOkCount++;
-          }
+          if (result) { idx.value = result.value; idx.change = result.change; idx.changePct = result.changePct; if (result.range52w) idx.range52w = result.range52w; idxOkCount++; }
         }),
-        fetchHoldingsCurrentPrices()
+        (async () => { holdingResult = await fetchHoldingsCurrentPrices(); })()
       ]);
-
       if (idxOkCount > 0) state.marketMeta.indexUpdatedAt = formatTimeNow();
       saveState();
 
-      if (fxInfo || idxOkCount > 0) {
-        dot.className = naverHit > 0 ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block' : 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
-        const srcMsg = naverHit > 0 ? '네이버 증권 우선 반영' : '백업 시세 반영(5초 폴백)';
-        statusText.textContent = `${srcMsg} · USD/KRW ${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원 · 지수 ${idxOkCount}/${state.indices.length} 갱신 (${formatTimeNow()})`;
+      if (fxInfo || idxOkCount > 0 || holdingResult.fetchedCount > 0) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block';
+        statusText.textContent = `업데이트 완료 · 지수 ${idxOkCount}/${state.indices.length} · 보유 ${holdingResult.fetchedCount}/${holdingResult.total}종목 (${formatTimeNow()})`;
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 inline-block';
-        statusText.textContent = `5초 내 시세 응답 없음 — 저장/수동 입력값 표시 중 (USD/KRW ${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원)`;
+        statusText.textContent = `외부 시세 API 차단됨 — 저장된 값 표시 중 ('보유 종목'·'환율/지수'에서 직접 수정 가능)`;
       }
-
-      if (btn) { btn.disabled = false; btn.textContent = '↻ 시세·보유가 새로고침'; }
+      if (btn) { btn.disabled = false; btn.textContent = '↻ 시세 새로고침'; }
       renderDashboard();
       if (!document.getElementById('tab-holdings').classList.contains('hidden')) renderHoldings();
+      if (!document.getElementById('tab-trades').classList.contains('hidden')) renderQuickSellHoldings();
       if (!document.getElementById('tab-market').classList.contains('hidden')) renderMarket();
       if (!document.getElementById('tab-settings').classList.contains('hidden')) renderSettings();
     }
@@ -1035,7 +990,7 @@
       refreshStockDatalist();
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'holdings') renderHoldings();
-      if (tab === 'trades') { onBrokerOrStockChange(); renderTrades(); }
+      if (tab === 'trades') { onBrokerOrStockChange(); renderQuickSellHoldings(); renderTrades(); }
       if (tab === 'cashflow') renderCashflows();
       if (tab === 'stats') renderStats();
       if (tab === 'market') renderMarket();
@@ -1049,42 +1004,17 @@
       const totalOut = state.cashflows.filter(c => c.type === '출금').reduce((a, c) => a + c.amount, 0);
       const netDeposit = totalIn - totalOut;
 
-      let realizedPnl = 0;
-      let totalFees = 0;
-      let sellCount = 0;
+      let realizedPnl = 0, totalFees = 0, sellCount = 0;
       state.trades.forEach(t => {
         const r = tradeResults.get(t.id);
-        if (r) {
-          totalFees += r.feeKRW;
-          if (t.side === 'SELL' && r.realizedPnlKRW !== null) {
-            realizedPnl += r.realizedPnlKRW;
-            sellCount++;
-          }
-        }
+        if (r) { totalFees += r.feeKRW; if (t.side === 'SELL' && r.realizedPnlKRW !== null) { realizedPnl += r.realizedPnlKRW; sellCount++; } }
       });
-
       const roi = netDeposit > 0 ? (realizedPnl / netDeposit) * 100 : 0;
       const unrealizedPnl = holdings.reduce((a, h) => a + h.unrealizedPnlKRW, 0);
       const holdingsEval = holdings.reduce((a, h) => a + h.evalKRW, 0);
 
-      document.getElementById('kpi-net-deposit').textContent = fmtKRWPlain(netDeposit);
-      document.getElementById('kpi-deposit-sub').textContent = `입금/배당 ${fmtKRWPlain(totalIn)} / 출금 ${fmtKRWPlain(totalOut)}`;
-
-      const pnlEl = document.getElementById('kpi-total-pnl');
-      pnlEl.textContent = fmtKRW(realizedPnl);
-      pnlEl.className = 'text-xl sm:text-2xl font-extrabold mt-1.5 ' + pnlClass(realizedPnl);
-      document.getElementById('kpi-roi').textContent = `원금 대비 실현 수익률 ${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`;
-
-      const unEl = document.getElementById('kpi-unrealized-pnl');
-      unEl.textContent = fmtKRW(unrealizedPnl);
-      unEl.className = 'text-xl sm:text-2xl font-extrabold mt-1.5 ' + pnlClass(unrealizedPnl);
-      document.getElementById('kpi-holdings-eval').textContent = `평가금액 ${fmtKRWPlain(holdingsEval)} (${holdings.length.toLocaleString('ko-KR')}종목 보유)`;
-
-      document.getElementById('kpi-total-fees').textContent = fmtKRWPlain(totalFees);
-      document.getElementById('kpi-trade-count').textContent = `매수/매도 ${state.trades.length.toLocaleString('ko-KR')}건 (매도완료 ${sellCount.toLocaleString('ko-KR')}건)`;
-
       document.getElementById('dash-market-updated').textContent =
-        `기준 환율 1달러 = ${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원 · 지수 기준: ${state.marketMeta.indexUpdatedAt || '초기값'} (약 15~20분 지연)`;
+        `기준 환율 1달러 = ${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원 · 지수 기준: ${state.marketMeta.indexUpdatedAt || '초기값'}`;
 
       const indexCardsHtml = state.indices.map(idx => {
         const isUp = idx.change >= 0;
@@ -1102,8 +1032,7 @@
               <p class="text-sm font-bold ${isUp ? 'mts-up' : 'mts-down'}">${isUp ? '+' : ''}${Number(idx.change).toFixed(2)}</p>
             </div>
             <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-              <span>52주 범위</span>
-              <span class="text-slate-300 font-medium">${idx.range52w}</span>
+              <span>52주 범위</span><span class="text-slate-300 font-medium">${idx.range52w}</span>
             </div>
           </div>`;
       }).join('');
@@ -1115,84 +1044,43 @@
               <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">환율</span>
               <span class="text-sm sm:text-base font-bold text-white">원/달러 (USD/KRW)</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">${state.marketMeta.sourceLabel || '자동 반영'}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">${state.marketMeta.sourceLabel || '자동'}</span>
           </div>
           <div class="flex items-baseline justify-between gap-2">
             <p class="text-2xl font-extrabold tracking-tight text-emerald-300">${Number(state.settings.defaultFx).toLocaleString('ko-KR', { minimumFractionDigits: 2 })}원</p>
             <p class="text-xs text-slate-300">1 USD 기준</p>
           </div>
           <div class="pt-2 border-t border-slate-700 flex items-center justify-between text-xs text-slate-400">
-            <span>업데이트</span>
-            <span class="text-slate-200 font-medium">${state.marketMeta.fxUpdatedAt || '초기값'}</span>
+            <span>업데이트</span><span class="text-slate-200 font-medium">${state.marketMeta.fxUpdatedAt || '초기값'}</span>
           </div>
         </div>`;
-
       document.getElementById('dash-indices-grid').innerHTML = indexCardsHtml + fxCardHtml;
 
-      document.getElementById('broker-summary-cards').innerHTML = getBrokerNames().map(br => {
-        const list = state.trades.filter(t => t.broker === br);
-        let bpnl = 0, bfee = 0;
-        list.forEach(t => {
-          const r = tradeResults.get(t.id);
-          if (r) {
-            bfee += r.feeKRW;
-            if (t.side === 'SELL' && r.realizedPnlKRW !== null) bpnl += r.realizedPnlKRW;
-          }
-        });
-        return `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <div>
-              <p class="text-base font-bold text-slate-900">${br}</p>
-              <p class="text-sm text-slate-600 mt-0.5">거래 ${list.length.toLocaleString('ko-KR')}건 · 수수료 ${fmtKRWPlain(bfee)}</p>
-            </div>
-            <p class="text-lg font-extrabold ${pnlClass(bpnl)}">${fmtKRW(bpnl)}</p>
-          </div>`;
-      }).join('');
+      // 요약 뷰 카드 채우기
+      const hPnlEl = document.getElementById('card-holdings-pnl');
+      hPnlEl.textContent = fmtKRW(unrealizedPnl);
+      hPnlEl.className = 'text-2xl font-extrabold ' + pnlClass(unrealizedPnl);
+      document.getElementById('card-holdings-sub').textContent = `보유 ${holdings.length}종목 · 평가금액 ${fmtKRWPlain(holdingsEval)}`;
 
-      const sellTrades = state.trades.filter(t => t.side === 'SELL' && tradeResults.get(t.id)?.realizedPnlKRW !== null);
-      const years = [...new Set(sellTrades.map(m => (m.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-      if (!years.length) years.push(String(new Date().getFullYear()));
-      const yf = document.getElementById('dash-year-filter');
-      const curY = yf.value && years.includes(yf.value) ? yf.value : years[0];
-      yf.innerHTML = years.map(y => `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}년</option>`).join('');
+      document.getElementById('card-trades-count').textContent = `${state.trades.length.toLocaleString('ko-KR')}건`;
+      document.getElementById('card-trades-sub').innerHTML = `실현 순손익 <b class="${pnlClass(realizedPnl)}">${fmtKRW(realizedPnl)}</b>`;
 
-      const monthlyData = Array(12).fill(0);
-      sellTrades.filter(m => (m.date || '').startsWith(curY)).forEach(m => {
-        const mo = parseInt(m.date.slice(5, 7), 10) - 1;
-        if (mo >= 0 && mo < 12) monthlyData[mo] += Math.round(tradeResults.get(m.id).realizedPnlKRW);
-      });
-      if (monthlyChart) monthlyChart.destroy();
-      monthlyChart = new Chart(document.getElementById('chart-monthly-pnl'), {
-        type: 'bar',
-        data: {
-          labels: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
-          datasets: [{ label: '실현 순손익 (원)', data: monthlyData, backgroundColor: monthlyData.map(v => v >= 0 ? 'rgba(225,29,72,0.88)' : 'rgba(37,99,235,0.88)'), borderRadius: 6 }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { font: { size: 13, weight: 'bold' }, color: '#334155' } },
-            y: { ticks: { font: { size: 13 }, color: '#334155', callback: v => (v/10000).toLocaleString() + '만' } }
-          }
-        }
-      });
+      const sRoiEl = document.getElementById('card-stats-roi');
+      sRoiEl.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`;
+      sRoiEl.className = 'text-2xl font-extrabold ' + pnlClass(roi);
+      document.getElementById('card-stats-sub').textContent = `매도 완료 ${sellCount}건 · 수수료 ${fmtKRWPlain(totalFees)}`;
 
-      const sectorMap = {};
-      sellTrades.forEach(m => {
-        const pnl = Math.abs(tradeResults.get(m.id).realizedPnlKRW);
-        sectorMap[m.sector] = (sectorMap[m.sector] || 0) + pnl;
-      });
-      const sLabels = Object.keys(sectorMap);
-      if (sectorChart) sectorChart.destroy();
-      sectorChart = new Chart(document.getElementById('chart-sector-pnl'), {
-        type: 'doughnut',
-        data: { labels: sLabels, datasets: [{ data: sLabels.map(k => Math.round(sectorMap[k])), backgroundColor: ['#0f172a','#e11d48','#2563eb','#f59e0b','#10b981','#8b5cf6','#ec4899','#64748b'] }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 13, weight: 'bold' }, color: '#1e293b' } } } }
-      });
+      document.getElementById('card-cashflow-net').textContent = fmtKRWPlain(netDeposit);
+      document.getElementById('card-cashflow-sub').textContent = `입금/배당 ${fmtKRWPlain(totalIn)} · 출금 ${fmtKRWPlain(totalOut)}`;
+
+      document.getElementById('card-market-fx').textContent = `${Number(state.settings.defaultFx).toLocaleString('ko-KR')}원`;
+
+      const bNames = getBrokerNames();
+      document.getElementById('card-settings-count').textContent = `${bNames.length}개 증권사`;
+      document.getElementById('card-settings-sub').textContent = bNames.join(' · ');
     }
 
-    /* ---------------- HOLDINGS (보유 종목 & 추정 손익) ---------------- */
+    /* ---------------- HOLDINGS ---------------- */
     function renderHoldings() {
       const { holdings } = computePositionsAndTrades();
       const totalCost = holdings.reduce((a, h) => a + h.costKRW, 0);
@@ -1201,74 +1089,82 @@
       const totalUnRoi = totalCost > 0 ? (totalUnPnl / totalCost) * 100 : 0;
 
       document.getElementById('holdings-summary-banner').innerHTML = `
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="text-xs sm:text-sm text-slate-600 font-semibold">보유 종목 매입원금 합계</p>
-          <p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(totalCost)}</p>
-        </div>
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="text-xs sm:text-sm text-slate-600 font-semibold">오늘 시세 기준 추정 평가금액</p>
-          <p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(totalEval)}</p>
-        </div>
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="text-xs sm:text-sm text-slate-600 font-semibold">총 추정 손익 (추정 수익률)</p>
-          <p class="text-xl font-extrabold mt-1 ${pnlClass(totalUnPnl)}">${fmtKRW(totalUnPnl)} <span class="text-sm">(${totalUnRoi >= 0 ? '+' : ''}${totalUnRoi.toFixed(2)}%)</span></p>
-        </div>
-      `;
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="text-xs sm:text-sm text-slate-600 font-semibold">매입원금 합계</p><p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(totalCost)}</p></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="text-xs sm:text-sm text-slate-600 font-semibold">추정 평가금액</p><p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(totalEval)}</p></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="text-xs sm:text-sm text-slate-600 font-semibold">총 추정 손익</p><p class="text-xl font-extrabold mt-1 ${pnlClass(totalUnPnl)}">${fmtKRW(totalUnPnl)} <span class="text-sm">(${totalUnRoi >= 0 ? '+' : ''}${totalUnRoi.toFixed(2)}%)</span></p></div>`;
 
-      const pFmt = (v, market) => market === 'US'
-        ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : Math.round(v).toLocaleString('ko-KR') + '원';
-
+      const pFmt = (v, m) => m === 'US' ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString('ko-KR') + '원';
       document.getElementById('holdings-tbody').innerHTML = holdings.length ? holdings.map(h => {
-        const inputVal = h.market === 'US'
-          ? Number(h.curPrice).toLocaleString('en-US', { maximumFractionDigits: 4 })
-          : Math.round(h.curPrice).toLocaleString('ko-KR');
+        const inputVal = h.market === 'US' ? Number(h.curPrice).toLocaleString('en-US', { maximumFractionDigits: 4 }) : Math.round(h.curPrice).toLocaleString('ko-KR');
+        const badge = h.hasSavedPrice ? `<span class="block text-[11px] text-emerald-700 font-semibold mt-0.5">종가반영됨</span>` : `<span class="block text-[11px] text-amber-700 font-semibold mt-0.5">종가입력 필요</span>`;
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-blue-50/40">
             <td class="py-3.5 px-3 font-semibold">${h.broker}</td>
             <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs font-bold">${h.market === 'US' ? '해외' : '국내'}</span></td>
-            <td class="py-3.5 px-3 font-bold text-slate-900">${h.stock}</td>
+            <td class="py-3.5 px-3"><button type="button" onclick="selectHoldingForSell('${encodeURIComponent(h.key)}')" class="font-bold text-blue-700 hover:underline text-left">${h.stock} <span class="text-xs text-slate-500 font-normal">→ 매도</span></button></td>
             <td class="py-3.5 px-3 text-slate-700">${h.sector || '-'}</td>
             <td class="py-3.5 px-3 text-right font-bold">${fmtQty(h.qty)}주</td>
             <td class="py-3.5 px-3 text-right">${pFmt(h.avgPrice, h.market)}</td>
-            <td class="py-3.5 px-3 text-right">
-              <input type="text" inputmode="decimal" value="${inputVal}"
-                oninput="formatCommaInput(this, true)"
-                onchange="updateHoldingPrice('${h.key}', this.value)"
-                class="w-32 text-right font-bold bg-blue-50/60 border-blue-200 py-1 px-2" />
-            </td>
+            <td class="py-3.5 px-3 text-right"><input type="text" inputmode="decimal" value="${inputVal}" oninput="formatCommaInput(this, true)" onchange="updateHoldingPrice('${h.key}', this.value)" class="w-32 text-right font-bold bg-blue-50/60 border-blue-300 py-1 px-2" />${badge}</td>
             <td class="py-3.5 px-3 text-right text-slate-700">${fmtKRWPlain(h.costKRW)}</td>
             <td class="py-3.5 px-3 text-right font-bold text-slate-900">${fmtKRWPlain(h.evalKRW)}</td>
             <td class="py-3.5 px-3 text-right font-extrabold ${pnlClass(h.unrealizedPnlKRW)}">${fmtKRW(h.unrealizedPnlKRW)}</td>
             <td class="py-3.5 px-3 text-right font-bold ${pnlClass(h.unrealizedRoi)}">${h.unrealizedRoi >= 0 ? '+' : ''}${h.unrealizedRoi.toFixed(2)}%</td>
           </tr>`;
-      }).join('') : `<tr><td colspan="11" class="py-8 text-center text-slate-500 text-base">현재 보유 중인 종목이 없습니다.</td></tr>`;
+      }).join('') : `<tr><td colspan="11" class="py-8 text-center text-slate-500">현재 보유 중인 종목이 없습니다.</td></tr>`;
     }
-
     function updateHoldingPrice(key, val) {
       const num = parseNum(val);
       if (isNaN(num) || num < 0) return;
-      state.currentPrices[key] = num;
-      saveState();
-      renderHoldings();
-      renderDashboard();
+      state.currentPrices[key] = num; saveState(); renderHoldings(); renderDashboard();
+      if (!document.getElementById('tab-trades').classList.contains('hidden')) renderQuickSellHoldings();
     }
 
-    /* ---------------- TRADES (날짜별 매수·매도 분리, 매도일 미입력 허용) ---------------- */
+    function renderQuickSellHoldings() {
+      const { holdings } = computePositionsAndTrades();
+      const wrap = document.getElementById('quick-sell-holdings-grid');
+      if (!wrap) return;
+      if (!holdings.length) { wrap.innerHTML = `<div class="col-span-full text-sm text-amber-900/70 py-2">현재 보유 중인 종목이 없습니다.</div>`; return; }
+      wrap.innerHTML = holdings.map(h => {
+        const pFmt = h.market === 'US' ? '$' + Number(h.curPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(h.curPrice).toLocaleString('ko-KR') + '원';
+        return `
+          <button type="button" onclick="selectHoldingForSell('${encodeURIComponent(h.key)}')" class="p-3 rounded-xl bg-white hover:bg-blue-50 border border-amber-300 hover:border-blue-400 text-left transition">
+            <div class="flex items-center justify-between gap-1"><span class="font-extrabold text-slate-900 text-sm">${h.stock}</span><span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">클릭해 매도</span></div>
+            <p class="text-xs text-slate-600 mt-1">${h.broker} · 보유 <b>${fmtQty(h.qty)}주</b></p>
+            <p class="text-xs text-slate-700 mt-0.5">현재/종가: <b>${pFmt}</b> · <span class="font-bold ${pnlClass(h.unrealizedPnlKRW)}">${fmtKRW(h.unrealizedPnlKRW)}</span></p>
+          </button>`;
+      }).join('');
+    }
+    function selectHoldingForSell(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const { holdings } = computePositionsAndTrades();
+      const h = holdings.find(item => item.key === key);
+      if (!h) return;
+      switchTab('trades');
+      document.getElementById('t-side').value = 'SELL';
+      document.getElementById('t-broker').value = h.broker;
+      document.getElementById('t-market').value = h.market;
+      document.getElementById('t-stock').value = h.stock;
+      document.getElementById('t-sector').value = h.sector || recommendSector(h.stock, h.broker) || '';
+      toggleSideAndMarket();
+      document.getElementById('t-qty').value = formatCommaString(h.qty, true);
+      document.getElementById('t-price').value = h.market === 'US' ? formatCommaString(h.curPrice, true) : formatCommaString(Math.round(h.curPrice), false);
+      if (h.market === 'US') document.getElementById('t-fx').value = formatCommaString(state.settings.defaultFx, true);
+      updateTradePreview();
+      document.getElementById('trade-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('t-qty').focus();
+    }
+
+    /* ---------------- TRADES ---------------- */
     function toggleSideAndMarket() {
       const side = document.getElementById('t-side').value;
       const isUS = document.getElementById('t-market').value === 'US';
       document.getElementById('fx-wrap').classList.toggle('hidden', !isUS);
       document.getElementById('lbl-date').textContent = side === 'BUY' ? '매수일 (체결일)' : '매도일 (체결일)';
-      document.getElementById('lbl-price').textContent = side === 'BUY'
-        ? (isUS ? '매수단가 (USD $)' : '매수단가 (원)')
-        : (isUS ? '매도단가 (USD $)' : '매도단가 (원)');
-      if (isUS && !document.getElementById('t-fx').value) {
-        document.getElementById('t-fx').value = Number(state.settings.defaultFx).toLocaleString('ko-KR');
-      }
+      document.getElementById('lbl-price').textContent = side === 'BUY' ? (isUS ? '매수단가 (USD $)' : '매수단가 (원)') : (isUS ? '매도단가 (USD $)' : '매도단가 (원)');
+      if (isUS && !document.getElementById('t-fx').value) document.getElementById('t-fx').value = Number(state.settings.defaultFx).toLocaleString('ko-KR');
       updateTradePreview();
     }
-
     function updateTradePreview() {
       const side = document.getElementById('t-side').value;
       const market = document.getElementById('t-market').value;
@@ -1276,26 +1172,15 @@
       const qty = parseNum(document.getElementById('t-qty').value) || 0;
       const price = parseNum(document.getElementById('t-price').value) || 0;
       const fx = market === 'US' ? (parseNum(document.getElementById('t-fx').value) || state.settings.defaultFx) : 1;
-
-      if (!qty || !price) {
-        document.getElementById('trade-preview-detail').textContent = '';
-        return;
-      }
+      if (!qty || !price) { document.getElementById('trade-preview-detail').textContent = ''; return; }
       const b = state.settings.brokers[broker] || { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 };
       const amtKRW = qty * price * fx;
-      const feeKRW = side === 'BUY'
-        ? amtKRW * ((market === 'KR' ? b.krFee : b.usFee) / 100)
-        : amtKRW * ((market === 'KR' ? b.krFee + b.krTax : b.usFee + b.secFee) / 100);
-
+      const feeKRW = side === 'BUY' ? amtKRW * ((market === 'KR' ? b.krFee : b.usFee) / 100) : amtKRW * ((market === 'KR' ? b.krFee + b.krTax : b.usFee + b.secFee) / 100);
       const badge = document.getElementById('trade-preview-badge');
-      badge.textContent = side === 'BUY'
-        ? `예상 매수금액: ${fmtKRWPlain(amtKRW)} (수수료 ${fmtKRWPlain(feeKRW)})`
-        : `예상 매도금액: ${fmtKRWPlain(amtKRW)} (수수료·세금 ${fmtKRWPlain(feeKRW)})`;
+      badge.textContent = side === 'BUY' ? `예상 매수금액: ${fmtKRWPlain(amtKRW)} (수수료 ${fmtKRWPlain(feeKRW)})` : `예상 매도금액: ${fmtKRWPlain(amtKRW)} (수수료·세금 ${fmtKRWPlain(feeKRW)})`;
       badge.className = 'text-sm px-3 py-1 rounded-full font-bold ' + (side === 'BUY' ? 'bg-profit-soft' : 'bg-loss-soft');
-      document.getElementById('trade-preview-detail').innerHTML =
-        `<span>구분: <b>${side === 'BUY' ? '매수 (보유중 관리)' : '매도'}</b></span><span>체결환율: <b>${market === 'US' ? Number(fx).toLocaleString('ko-KR') + '원/$' : '원화(1)'}</b></span><span>예상 비용: <b>${fmtKRWPlain(feeKRW)}</b></span>`;
+      document.getElementById('trade-preview-detail').innerHTML = `<span>구분: <b>${side === 'BUY' ? '매수' : '매도'}</b></span><span>체결환율: <b>${market === 'US' ? Number(fx).toLocaleString('ko-KR') + '원/$' : '원화(1)'}</b></span><span>예상 비용: <b>${fmtKRWPlain(feeKRW)}</b></span>`;
     }
-
     function addTradeEntry(e) {
       e.preventDefault();
       rememberSectorSelection();
@@ -1308,56 +1193,27 @@
       const price = parseNum(document.getElementById('t-price').value);
       if (!qty || qty <= 0) { alert('수량을 올바르게 입력해 주세요.'); return; }
       if (isNaN(price) || price < 0) { alert('단가를 올바르게 입력해 주세요.'); return; }
-
       const tradeDate = document.getElementById('t-date').value || today;
-      const fxVal = market === 'US' ? (parseNum(document.getElementById('t-fx').value) || state.settings.defaultFx) : 1;
-
-      state.trades.unshift({
-        id: Date.now(),
-        date: tradeDate,
-        side,
-        broker,
-        market,
-        stock,
-        sector,
-        qty,
-        price,
-        fx: fxVal,
-        memo: document.getElementById('t-memo').value.trim()
-      });
-
-      // 매수 시 현재가 캐시가 없다면 매수가로 초기 설정해 두어 추정손익이 바로 뜨게 함
+      state.trades.unshift({ id: Date.now(), date: tradeDate, side, broker, market, stock, sector, qty, price, fx: market === 'US' ? (parseNum(document.getElementById('t-fx').value) || state.settings.defaultFx) : 1, memo: document.getElementById('t-memo').value.trim() });
       const posKey = `${broker}__${market}__${stock}`;
-      if (side === 'BUY' && !state.currentPrices[posKey]) {
-        state.currentPrices[posKey] = price;
-      }
-
-      saveState();
-      refreshStockDatalist();
-      e.target.reset();
+      if (side === 'BUY' && state.currentPrices[posKey] === undefined) state.currentPrices[posKey] = price;
+      saveState(); refreshStockDatalist(); e.target.reset();
       document.getElementById('t-date').value = tradeDate;
-      document.getElementById('t-side').value = side;
+      document.getElementById('t-side').value = 'BUY';
       document.getElementById('t-broker').value = broker;
-      toggleSideAndMarket();
-      renderTrades();
-      renderDashboard();
+      toggleSideAndMarket(); renderQuickSellHoldings(); renderTrades(); renderDashboard();
     }
-
     function deleteTrade(id) {
       if (!confirm('이 매수/매도 내역을 삭제할까요?')) return;
       state.trades = state.trades.filter(t => t.id !== id);
-      saveState();
-      renderTrades();
-      renderDashboard();
+      saveState(); renderQuickSellHoldings(); renderTrades(); renderDashboard();
     }
-
     function renderTrades() {
       const { tradeResults } = computePositionsAndTrades();
       const fs = document.getElementById('f-side').value;
       const fb = document.getElementById('f-broker').value;
       const fm = document.getElementById('f-market').value;
       const q = document.getElementById('f-search').value.trim().toLowerCase();
-
       const rows = state.trades.filter(t => {
         if (fs !== 'ALL' && t.side !== fs) return false;
         if (fb !== 'ALL' && t.broker !== fb) return false;
@@ -1368,20 +1224,13 @@
 
       document.getElementById('trades-tbody').innerHTML = rows.length ? rows.map(t => {
         const res = tradeResults.get(t.id) || { amountKRW: 0, feeKRW: 0, realizedPnlKRW: null };
-        const pFmt = v => t.market === 'US'
-          ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-          : Number(v).toLocaleString('ko-KR') + '원';
+        const pFmt = v => t.market === 'US' ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(v).toLocaleString('ko-KR') + '원';
         const isBuy = t.side === 'BUY';
-        const pnlCell = !isBuy && res.realizedPnlKRW !== null
-          ? `<span class="font-extrabold ${pnlClass(res.realizedPnlKRW)}">${fmtKRW(res.realizedPnlKRW)}</span>`
-          : `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-xs font-semibold">보유중(미매도)</span>`;
-
+        const pnlCell = !isBuy && res.realizedPnlKRW !== null ? `<span class="font-extrabold ${pnlClass(res.realizedPnlKRW)}">${fmtKRW(res.realizedPnlKRW)}</span>` : `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-xs font-semibold">보유중(미매도)</span>`;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-3 px-3 font-bold text-slate-900">${t.date || '-'}</td>
-            <td class="py-3 px-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isBuy ? 'bg-profit-soft' : 'bg-loss-soft'}">${isBuy ? '매수' : '매도'}</span>
-            </td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${isBuy ? 'bg-profit-soft' : 'bg-loss-soft'}">${isBuy ? '매수' : '매도'}</span></td>
             <td class="py-3 px-3 font-semibold">${t.broker}</td>
             <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs font-bold">${t.market === 'US' ? '해외' : '국내'}</span></td>
             <td class="py-3 px-3 font-bold text-slate-900">${t.stock}</td>
@@ -1394,20 +1243,15 @@
             <td class="py-3 px-3 text-slate-600">${t.memo || '-'}</td>
             <td class="py-3 px-3 text-center"><button onclick="deleteTrade(${t.id})" class="text-rose-600 hover:underline font-bold">삭제</button></td>
           </tr>`;
-      }).join('') : `<tr><td colspan="13" class="py-8 text-center text-slate-500 text-base">조건에 맞는 매수/매도 내역이 없습니다.</td></tr>`;
+      }).join('') : `<tr><td colspan="13" class="py-8 text-center text-slate-500">조건에 맞는 매수/매도 내역이 없습니다.</td></tr>`;
     }
 
     function downloadSampleCSV() {
       const sample = '\uFEFF날짜,구분,증권사,시장,종목명,업종,수량,체결단가,환율,메모\n2026-12-18,매수,키움증권,KR,나노신소재,2차전지/소재,10,85000,1,미매도 보유분\n2026-10-20,매도,키움증권,KR,삼성전자,반도체,20,81000,1,전량 익절';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv;charset=utf-8;' }));
-      a.download = '매매일지_매수매도분리_샘플.csv';
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv;charset=utf-8;' })); a.download = '매매일지_샘플.csv'; a.click();
     }
-
     function importCSV(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const lines = reader.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
@@ -1418,31 +1262,15 @@
           const [date, sideRaw, broker, marketRaw, stock, sector, qty, price, fxRaw, memo] = cols;
           const side = (sideRaw || '').includes('매도') || (sideRaw || '').toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
           const bName = broker || '키움증권';
-          if (!state.settings.brokers[bName]) {
-            state.settings.brokers[bName] = { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 };
-          }
+          if (!state.settings.brokers[bName]) state.settings.brokers[bName] = { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 };
           const market = (marketRaw || 'KR').toUpperCase().includes('US') || (marketRaw || '').includes('해외') ? 'US' : 'KR';
-          const resolvedSector = sector || recommendSector(stock, bName) || '기타';
-          state.trades.unshift({
-            id: Date.now() + i,
-            date: date || today,
-            side,
-            broker: bName,
-            market,
-            stock,
-            sector: resolvedSector,
-            qty: parseNum(qty) || 1,
-            price: parseNum(price) || 0,
-            fx: market === 'US' ? (parseNum(fxRaw) || state.settings.defaultFx) : 1,
-            memo: memo || 'CSV 일괄 업로드'
-          });
+          state.trades.unshift({ id: Date.now() + i, date: date || today, side, broker: bName, market, stock, sector: sector || recommendSector(stock, bName) || '기타', qty: parseNum(qty) || 1, price: parseNum(price) || 0, fx: market === 'US' ? (parseNum(fxRaw) || state.settings.defaultFx) : 1, memo: memo || 'CSV 일괄 업로드' });
           added++;
         }
-        saveState(); syncBrokerSelects(); refreshStockDatalist(); renderTrades(); renderHoldings();
-        alert(`총 ${added.toLocaleString('ko-KR')}건의 매수/매도 내역이 등록되었습니다.`);
+        saveState(); syncBrokerSelects(); refreshStockDatalist(); renderQuickSellHoldings(); renderTrades(); renderDashboard();
+        alert(`총 ${added.toLocaleString('ko-KR')}건이 등록되었습니다.`);
       };
-      reader.readAsText(file, 'UTF-8');
-      e.target.value = '';
+      reader.readAsText(file, 'UTF-8'); e.target.value = '';
     }
 
     /* ---------------- CASHFLOW ---------------- */
@@ -1450,33 +1278,23 @@
       e.preventDefault();
       const amt = parseNum(document.getElementById('c-amount').value);
       if (!amt || amt <= 0) { alert('금액을 입력해 주세요.'); return; }
-      state.cashflows.unshift({
-        id: Date.now(),
-        date: document.getElementById('c-date').value || today,
-        broker: document.getElementById('c-broker').value,
-        type: document.getElementById('c-type').value,
-        amount: amt,
-        memo: document.getElementById('c-memo').value.trim()
-      });
+      state.cashflows.unshift({ id: Date.now(), date: document.getElementById('c-date').value || today, broker: document.getElementById('c-broker').value, type: document.getElementById('c-type').value, amount: amt, memo: document.getElementById('c-memo').value.trim() });
       saveState(); e.target.reset(); document.getElementById('c-date').value = today; renderCashflows(); renderDashboard();
     }
-
     function deleteCashflow(id) {
       if (!confirm('이 입출금 내역을 삭제할까요?')) return;
-      state.cashflows = state.cashflows.filter(c => c.id !== id);
-      saveState(); renderCashflows(); renderDashboard();
+      state.cashflows = state.cashflows.filter(c => c.id !== id); saveState(); renderCashflows(); renderDashboard();
     }
-
     function renderCashflows() {
       const sorted = [...state.cashflows].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       document.getElementById('cashflow-tbody').innerHTML = sorted.map(c => `
         <tr class="hover:bg-slate-50">
-          <td class="py-4 px-4 text-base font-bold text-slate-900">${c.date}</td>
-          <td class="py-4 px-4 text-base font-semibold text-slate-800">${c.broker}</td>
+          <td class="py-4 px-4 font-bold text-slate-900">${c.date}</td>
+          <td class="py-4 px-4 font-semibold text-slate-800">${c.broker}</td>
           <td class="py-4 px-4"><span class="px-3 py-1 rounded-full text-sm font-bold ${c.type === '출금' ? 'bg-loss-soft' : 'bg-profit-soft'}">${c.type}</span></td>
-          <td class="py-4 px-4 text-base text-right font-extrabold text-slate-900">${fmtKRWPlain(c.amount)}</td>
-          <td class="py-4 px-4 text-base text-slate-700">${c.memo || '-'}</td>
-          <td class="py-4 px-4 text-center"><button onclick="deleteCashflow(${c.id})" class="text-base text-rose-600 hover:underline font-bold">삭제</button></td>
+          <td class="py-4 px-4 text-right font-extrabold text-slate-900">${fmtKRWPlain(c.amount)}</td>
+          <td class="py-4 px-4 text-slate-700">${c.memo || '-'}</td>
+          <td class="py-4 px-4 text-center"><button onclick="deleteCashflow(${c.id})" class="text-rose-600 hover:underline font-bold">삭제</button></td>
         </tr>`).join('');
     }
 
@@ -1485,6 +1303,34 @@
       const { tradeResults } = computePositionsAndTrades();
       const sells = state.trades.filter(t => t.side === 'SELL' && tradeResults.get(t.id)?.realizedPnlKRW !== null);
 
+      const years = [...new Set(sells.map(m => (m.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+      if (!years.length) years.push(String(new Date().getFullYear()));
+      const yf = document.getElementById('stats-year-filter');
+      const curY = yf.value && years.includes(yf.value) ? yf.value : years[0];
+      yf.innerHTML = years.map(y => `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}년</option>`).join('');
+
+      const monthlyData = Array(12).fill(0);
+      sells.filter(m => (m.date || '').startsWith(curY)).forEach(m => {
+        const mo = parseInt(m.date.slice(5, 7), 10) - 1;
+        if (mo >= 0 && mo < 12) monthlyData[mo] += Math.round(tradeResults.get(m.id).realizedPnlKRW);
+      });
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(document.getElementById('chart-monthly-pnl'), {
+        type: 'bar',
+        data: { labels: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'], datasets: [{ label: '실현 순손익 (원)', data: monthlyData, backgroundColor: monthlyData.map(v => v >= 0 ? 'rgba(225,29,72,0.88)' : 'rgba(37,99,235,0.88)'), borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 13, weight: 'bold' }, color: '#334155' } }, y: { ticks: { font: { size: 13 }, color: '#334155', callback: v => (v/10000).toLocaleString() + '만' } } } }
+      });
+
+      const sectorMap = {};
+      sells.forEach(m => { sectorMap[m.sector] = (sectorMap[m.sector] || 0) + Math.abs(tradeResults.get(m.id).realizedPnlKRW); });
+      const sLabels = Object.keys(sectorMap);
+      if (sectorChart) sectorChart.destroy();
+      sectorChart = new Chart(document.getElementById('chart-sector-pnl'), {
+        type: 'doughnut',
+        data: { labels: sLabels, datasets: [{ data: sLabels.map(k => Math.round(sectorMap[k])), backgroundColor: ['#0f172a','#e11d48','#2563eb','#f59e0b','#10b981','#8b5cf6','#ec4899','#64748b'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 13, weight: 'bold' }, color: '#1e293b' } } } }
+      });
+
       const groupAgg = (keyFn) => {
         const map = {};
         sells.forEach(t => {
@@ -1492,34 +1338,18 @@
           const fee = tradeResults.get(t.id).feeKRW;
           const k = keyFn(t);
           if (!map[k]) map[k] = { count: 0, wins: 0, losses: 0, fees: 0, pnl: 0 };
-          map[k].count++;
-          if (pnl > 0) map[k].wins++;
-          else if (pnl < 0) map[k].losses++;
-          map[k].fees += fee;
-          map[k].pnl += pnl;
+          map[k].count++; if (pnl > 0) map[k].wins++; else if (pnl < 0) map[k].losses++;
+          map[k].fees += fee; map[k].pnl += pnl;
         });
         return Object.entries(map).sort((a, b) => b[0].localeCompare(a[0]));
       };
-
       const renderPeriodRows = (entries) => entries.length ? entries.map(([k, v]) => `
-        <tr>
-          <td class="py-3 px-4 font-bold text-slate-900">${k}</td>
-          <td class="py-3 px-4 text-right">${v.count.toLocaleString('ko-KR')}건</td>
-          <td class="py-3 px-4 text-right">${v.wins}승 ${v.losses}패</td>
-          <td class="py-3 px-4 text-right font-semibold">${((v.wins / v.count) * 100).toFixed(1)}%</td>
-          <td class="py-3 px-4 text-right text-slate-600">${fmtKRWPlain(v.fees)}</td>
-          <td class="py-3 px-4 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td>
-        </tr>`).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">아직 매도 완료된 내역이 없습니다. (미매도 보유 내역은 '보유 종목' 탭에서 확인하세요)</td></tr>`;
-
+        <tr><td class="py-3 px-4 font-bold text-slate-900">${k}</td><td class="py-3 px-4 text-right">${v.count.toLocaleString('ko-KR')}건</td><td class="py-3 px-4 text-right">${v.wins}승 ${v.losses}패</td><td class="py-3 px-4 text-right font-semibold">${((v.wins / v.count) * 100).toFixed(1)}%</td><td class="py-3 px-4 text-right text-slate-600">${fmtKRWPlain(v.fees)}</td><td class="py-3 px-4 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td></tr>`).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">아직 매도 완료된 내역이 없습니다.</td></tr>`;
       document.getElementById('stats-yearly-tbody').innerHTML = renderPeriodRows(groupAgg(t => (t.date || '').slice(0, 4) + '년'));
       document.getElementById('stats-monthly-tbody').innerHTML = renderPeriodRows(groupAgg(t => (t.date || '').slice(0, 7)));
 
       const renderSimple = (entries) => entries.length ? entries.sort((a, b) => b[1].pnl - a[1].pnl).map(([k, v]) => `
-        <tr>
-          <td class="py-3 px-3 font-bold text-slate-900">${k} <span class="text-sm text-slate-500 font-medium">(${v.count}건)</span></td>
-          <td class="py-3 px-3 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td>
-        </tr>`).join('') : `<tr><td colspan="2" class="py-5 text-center text-slate-500">매도 완료 내역이 없습니다.</td></tr>`;
-
+        <tr><td class="py-3 px-3 font-bold text-slate-900">${k} <span class="text-sm text-slate-500 font-medium">(${v.count}건)</span></td><td class="py-3 px-3 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td></tr>`).join('') : `<tr><td colspan="2" class="py-5 text-center text-slate-500">매도 완료 내역이 없습니다.</td></tr>`;
       document.getElementById('stats-stock-tbody').innerHTML = renderSimple(groupAgg(t => t.stock));
       document.getElementById('stats-sector-tbody').innerHTML = renderSimple(groupAgg(t => t.sector));
     }
@@ -1531,42 +1361,27 @@
       calcFX('usd');
       document.getElementById('market-indices-editor').innerHTML = state.indices.map((idx, i) => `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <p class="text-base font-bold text-slate-900"><span class="px-2 py-0.5 rounded bg-slate-200 text-xs mr-1.5">${idx.tag}</span>${idx.name}</p>
-            <span class="text-xs text-slate-500 font-mono">${idx.naverCode || idx.symbol}</span>
-          </div>
+          <div class="flex items-center justify-between"><p class="text-base font-bold text-slate-900"><span class="px-2 py-0.5 rounded bg-slate-200 text-xs mr-1.5">${idx.tag}</span>${idx.name}</p><span class="text-xs text-slate-500 font-mono">${idx.naverCode || idx.symbol}</span></div>
           <div class="grid grid-cols-3 gap-2">
             <div><label class="text-xs text-slate-600 font-semibold">현재 지수</label><input id="idx-val-${i}" type="text" inputmode="decimal" value="${Number(idx.value).toLocaleString('en-US', { maximumFractionDigits: 2 })}" class="w-full" oninput="formatCommaInput(this, true)" /></div>
             <div><label class="text-xs text-slate-600 font-semibold">등락폭</label><input id="idx-chg-${i}" type="number" step="any" value="${idx.change}" class="w-full" /></div>
             <div><label class="text-xs text-slate-600 font-semibold">등락률(%)</label><input id="idx-pct-${i}" type="number" step="any" value="${idx.changePct}" class="w-full" /></div>
           </div>
           <div><label class="text-xs text-slate-600 font-semibold">52주 범위</label><input id="idx-rng-${i}" type="text" value="${idx.range52w}" class="w-full" /></div>
-          <div><label class="text-xs text-slate-600 font-semibold">주요 내용 / 시황 메모</label><textarea id="idx-memo-${i}" rows="2" class="w-full">${idx.memo}</textarea></div>
+          <div><label class="text-xs text-slate-600 font-semibold">시황 메모</label><textarea id="idx-memo-${i}" rows="2" class="w-full">${idx.memo}</textarea></div>
         </div>`).join('');
     }
-
     function calcFX(source = 'usd') {
       const rate = parseNum(document.getElementById('fx-calc-rate').value) || state.settings.defaultFx;
-      const usdEl = document.getElementById('fx-calc-usd');
-      const krwEl = document.getElementById('fx-calc-krw');
-      let usd = parseNum(usdEl.value) || 0;
-      let krw = parseNum(krwEl.value) || 0;
-      if (source === 'usd') {
-        krw = usd * rate;
-        krwEl.value = Math.round(krw).toLocaleString('ko-KR');
-      } else if (source === 'krw') {
-        usd = krw / rate;
-        usdEl.value = Number(usd.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
-      } else {
-        krw = usd * rate;
-        krwEl.value = Math.round(krw).toLocaleString('ko-KR');
-      }
+      const usdEl = document.getElementById('fx-calc-usd'); const krwEl = document.getElementById('fx-calc-krw');
+      let usd = parseNum(usdEl.value) || 0, krw = parseNum(krwEl.value) || 0;
+      if (source === 'krw') { usd = krw / rate; usdEl.value = Number(usd.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+      else { krw = usd * rate; krwEl.value = Math.round(krw).toLocaleString('ko-KR'); }
       const br = document.getElementById('fx-calc-broker').value || getBrokerNames()[0];
       const feeRate = (state.settings.brokers[br]?.usFee) ?? 0.07;
       const feeUsd = usd * (feeRate / 100);
       document.getElementById('fx-calc-summary').innerHTML = `<b>${br}</b> 해외주식 매수 수수료(${feeRate}%) 기준: 예상 수수료 <b>$${feeUsd.toFixed(2)}</b> (약 <b>${fmtKRWPlain(feeUsd * rate)}</b>) · 원화 환산 총액 <b>${fmtKRWPlain(krw)}</b>`;
     }
-
     function saveIndices() {
       state.indices.forEach((idx, i) => {
         idx.value = parseNum(document.getElementById(`idx-val-${i}`).value) || 0;
@@ -1576,43 +1391,30 @@
         idx.memo = document.getElementById(`idx-memo-${i}`).value.trim();
       });
       state.marketMeta.indexUpdatedAt = formatTimeNow() + ' (수동 수정)';
-      saveState(); alert('지수 및 시황 메모가 저장되었습니다.');
+      saveState(); renderDashboard(); alert('지수 및 시황 메모가 저장되었습니다.');
     }
 
-    /* ---------------- SETTINGS & DYNAMIC BROKERS ---------------- */
+    /* ---------------- SETTINGS ---------------- */
     function addNewBroker(e) {
       e.preventDefault();
       const name = document.getElementById('new-broker-name').value.trim();
-      if (!name) return;
-      if (state.settings.brokers[name]) { alert('이미 등록된 증권사입니다.'); return; }
-      state.settings.brokers[name] = {
-        krFee: parseFloat(document.getElementById('new-broker-krFee').value) || 0.015,
-        krTax: 0.18,
-        usFee: parseFloat(document.getElementById('new-broker-usFee').value) || 0.07,
-        secFee: 0.00278
-      };
-      saveState(); e.target.reset();
-      syncBrokerSelects(); renderSettings(); renderDashboard();
+      if (!name) return; if (state.settings.brokers[name]) { alert('이미 등록된 증권사입니다.'); return; }
+      state.settings.brokers[name] = { krFee: parseFloat(document.getElementById('new-broker-krFee').value) || 0.015, krTax: 0.18, usFee: parseFloat(document.getElementById('new-broker-usFee').value) || 0.07, secFee: 0.00278 };
+      saveState(); e.target.reset(); syncBrokerSelects(); renderSettings(); renderDashboard();
       alert(`'${name}' 증권사가 추가되었습니다.`);
     }
-
     function removeBroker(br) {
       if (getBrokerNames().length <= 1) { alert('최소 1개 이상의 증권사는 남아 있어야 합니다.'); return; }
-      if (!confirm(`'${br}' 증권사를 목록에서 삭제할까요?`)) return;
-      delete state.settings.brokers[br];
-      saveState(); syncBrokerSelects(); renderSettings(); renderDashboard();
+      if (!confirm(`'${br}' 증권사를 삭제할까요?`)) return;
+      delete state.settings.brokers[br]; saveState(); syncBrokerSelects(); renderSettings(); renderDashboard();
     }
-
     function renderSettings() {
       document.getElementById('set-default-fx').value = Number(state.settings.defaultFx).toLocaleString('ko-KR');
       document.getElementById('settings-form-grid').innerHTML = getBrokerNames().map(br => {
         const b = state.settings.brokers[br];
         return `
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900">${br}</h3>
-              <button type="button" onclick="removeBroker('${br}')" class="text-xs text-rose-600 hover:underline font-bold">삭제</button>
-            </div>
+            <div class="flex items-center justify-between"><h3 class="text-base font-bold text-slate-900">${br}</h3><button type="button" onclick="removeBroker('${br}')" class="text-xs text-rose-600 hover:underline font-bold">삭제</button></div>
             <div class="grid grid-cols-2 gap-3">
               <div><label class="text-sm text-slate-600 font-semibold">국내 매매수수료 (%)</label><input id="set-${br}-krFee" type="number" step="any" value="${b.krFee}" class="w-full" /></div>
               <div><label class="text-sm text-slate-600 font-semibold">국내 증권거래세 (%)</label><input id="set-${br}-krTax" type="number" step="any" value="${b.krTax}" class="w-full" /></div>
@@ -1622,7 +1424,6 @@
           </div>`;
       }).join('');
     }
-
     function saveSettings() {
       state.settings.defaultFx = parseNum(document.getElementById('set-default-fx').value) || 1475;
       getBrokerNames().forEach(br => {
@@ -1633,25 +1434,19 @@
           secFee: parseFloat(document.getElementById(`set-${br}-secFee`).value) || 0
         };
       });
-      saveState(); alert('증권사 수수료 및 기본 환율 설정이 저장되었습니다.');
+      saveState(); renderDashboard(); alert('설정이 저장되었습니다.');
     }
-
     function resetSampleData() {
       if (!confirm('모든 데이터를 초기 샘플 상태로 되돌릴까요?')) return;
       state = JSON.parse(JSON.stringify(DEFAULT_DATA));
       saveState(); syncBrokerSelects(); refreshStockDatalist(); renderSettings(); renderDashboard(); refreshAllPrices(false);
     }
 
-    /* ---------------- BACKUP / EXPORT ---------------- */
     function exportJSON() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `stock_journal_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `stock_journal_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
     function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -1661,7 +1456,7 @@
           if (!parsed.stockSectorMap) parsed.stockSectorMap = { ...KNOWN_STOCK_SECTORS };
           if (!parsed.brokerLastSectorMap) parsed.brokerLastSectorMap = {};
           state = parsed; saveState(); syncBrokerSelects(); refreshStockDatalist(); renderDashboard();
-          alert('백업 데이터를 성공적으로 불러왔습니다!');
+          alert('백업 데이터를 불러왔습니다!');
         } catch (err) { alert('올바른 JSON 백업 파일이 아닙니다.'); }
       };
       reader.readAsText(file);
@@ -1673,10 +1468,7 @@
         const r = tradeResults.get(t.id) || { amountKRW: 0, feeKRW: 0, realizedPnlKRW: '' };
         return [t.date, t.side === 'BUY' ? '매수' : '매도', t.broker, t.market, t.stock, t.sector, t.qty, t.price, t.fx || 1, Math.round(r.amountKRW), Math.round(r.feeKRW), r.realizedPnlKRW !== null ? Math.round(r.realizedPnlKRW) : '', `"${(t.memo||'').replace(/"/g,'""')}"`].join(',');
       });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `stock_trades_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `stock_trades_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
     // Init
