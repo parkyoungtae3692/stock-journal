@@ -85,7 +85,7 @@
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center font-bold text-xl shadow">주</div>
           <div>
             <h1 class="text-lg sm:text-xl font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
-            <p class="text-xs sm:text-sm text-slate-300">국내·미국 지수 전광판 · 클릭 이동형 뷰 대시보드</p>
+            <p class="text-xs sm:text-sm text-slate-300">국내·미국 지수 전광판 · 종목별 5년 누적 합계 · 일자별 매매내역</p>
           </div>
         </button>
         <div class="flex items-center gap-2 flex-wrap">
@@ -126,10 +126,8 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-5 space-y-6">
 
-    <!-- ===================== TAB 1: DASHBOARD (전광판 + 클릭 이동 뷰 카드) ===================== -->
+    <!-- ===================== TAB 1: DASHBOARD ===================== -->
     <section id="tab-dashboard" class="space-y-6">
-
-      <!-- 1. 국내 · 미국 주요 지수 전광판 -->
       <div class="card p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
@@ -141,7 +139,6 @@
         <div id="dash-indices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
 
-      <!-- 2. 핵심 뷰(View) 카드 — 클릭해서 상세 화면으로 이동 -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-extrabold text-slate-900">내 투자 메뉴 (카드를 클릭해 열기)</h2>
@@ -149,7 +146,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- 보유 종목 카드 -->
           <button onclick="switchTab('holdings')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">보유 종목 뷰</span>
@@ -162,7 +158,6 @@
             <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">종가 입력 및 추정 평가손익 확인</p>
           </button>
 
-          <!-- 매매일지 카드 -->
           <button onclick="switchTab('trades')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">매매일지 뷰</span>
@@ -172,10 +167,9 @@
               <p id="card-trades-count" class="text-2xl font-extrabold text-slate-900">0건</p>
               <p id="card-trades-sub" class="text-sm text-slate-600 mt-1">실현 순손익 0원</p>
             </div>
-            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">날짜별 매수/매도 입력 · 보유 종목 클릭 매도</p>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">종목별 5년 합계 · 날짜별 매수/매도 내역</p>
           </button>
 
-          <!-- 통계 카드 -->
           <button onclick="switchTab('stats')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">통계 뷰</span>
@@ -185,10 +179,9 @@
               <p id="card-stats-roi" class="text-2xl font-extrabold text-slate-900">0.00%</p>
               <p id="card-stats-sub" class="text-sm text-slate-600 mt-1">매도 완료 0건 · 수수료 0원</p>
             </div>
-            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">연도별·월별·종목별·업종별 실현 손익</p>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">종목별 5년 합계 · 연도별·월별·업종별 손익</p>
           </button>
 
-          <!-- 입출금 카드 -->
           <button onclick="switchTab('cashflow')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">입출금 뷰</span>
@@ -201,7 +194,6 @@
             <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">증권사별 시드머니·배당금 입출금 관리</p>
           </button>
 
-          <!-- 환율·지수 관리 카드 -->
           <button onclick="switchTab('market')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 text-xs font-extrabold">환율 · 지수</span>
@@ -214,7 +206,6 @@
             <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">지수 수동 수정 · 시황 메모 기록</p>
           </button>
 
-          <!-- 증권사 설정 카드 -->
           <button onclick="switchTab('settings')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-extrabold">증권사 · 설정</span>
@@ -230,7 +221,7 @@
       </div>
     </section>
 
-    <!-- ===================== TAB 2: HOLDINGS (보유 종목 추정 손익) ===================== -->
+    <!-- ===================== TAB 2: HOLDINGS ===================== -->
     <section id="tab-holdings" class="hidden space-y-5">
       <div class="flex items-center justify-between">
         <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
@@ -268,7 +259,7 @@
       </div>
     </section>
 
-    <!-- ===================== TAB 3: TRADES (날짜별 매수·매도 분리) ===================== -->
+    <!-- ===================== TAB 3: TRADES ===================== -->
     <section id="tab-trades" class="hidden space-y-5">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
@@ -365,10 +356,18 @@
       </div>
 
       <!-- Filter Bar & Table -->
-      <div class="card p-5 space-y-3">
+      <div id="trades-history-card" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 justify-between">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">날짜별 매수·매도 체결 내역</h2>
-          <div class="flex flex-wrap gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">일자별 매수·매도 체결 내역</h2>
+            <p id="active-filter-banner" class="hidden text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-md px-2.5 py-1 mt-1 inline-block"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="f-5y-end" onchange="renderTrades()" class="text-sm py-1.5 font-semibold" title="5년 기간 기준 끝 연도">
+              <option value="2026" selected>5년 합계 (2022~2026)</option>
+              <option value="2025">5년 합계 (2021~2025)</option>
+              <option value="ALL">전체 기간 합계</option>
+            </select>
             <select id="f-side" onchange="renderTrades()" class="text-sm py-1.5">
               <option value="ALL">매수+매도 전체</option>
               <option value="BUY">매수만 보기</option>
@@ -381,8 +380,13 @@
               <option value="US">해외주식</option>
             </select>
             <input id="f-search" type="text" oninput="renderTrades()" placeholder="종목/업종/메모 검색" class="text-sm py-1.5 w-48" />
+            <button type="button" onclick="resetTradeFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">필터 초기화</button>
           </div>
         </div>
+
+        <!-- 같은 종목 기간 합계 요약 바 -->
+        <div id="trades-5y-summary-bar" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -466,13 +470,48 @@
       </div>
     </section>
 
-    <!-- ===================== TAB 5: MONTHLY & YEARLY STATS ===================== -->
+    <!-- ===================== TAB 5: STATS ===================== -->
     <section id="tab-stats" class="hidden space-y-5">
-      <div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-bold text-slate-700">종목별 5년 합계 기간:</label>
+          <select id="stats-5y-end" onchange="renderStats()" class="text-sm py-1.5 px-3 font-bold bg-white">
+            <option value="2026" selected>최근 5년 (2022~2026)</option>
+            <option value="2025">2021~2025년 (5년)</option>
+            <option value="ALL">전체 기간 누적</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Charts inside Stats tab -->
+      <!-- 종목별 5년 누적 합계 표 -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="stats-5y-title" class="text-base sm:text-lg font-extrabold text-slate-900">종목별 5년(2022~2026) 매수·매도·실현순손익 합계</h2>
+            <p class="text-xs sm:text-sm text-slate-500">같은 종목의 5년 치 매수금액·매도금액·수수료·실현순손익 합계입니다. 종목명을 클릭하면 해당 종목의 일자별 매매 내역으로 이동합니다.</p>
+          </div>
+          <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">종목 클릭 → 일자별 내역 보기</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-200">
+                <th class="py-3 px-3">종목명(클릭→일자별)</th>
+                <th class="py-3 px-3">업종</th>
+                <th class="py-3 px-3 text-right">5년 매수수량</th>
+                <th class="py-3 px-3 text-right">5년 매수금액(₩)</th>
+                <th class="py-3 px-3 text-right">5년 매도수량</th>
+                <th class="py-3 px-3 text-right">5년 매도금액(₩)</th>
+                <th class="py-3 px-3 text-right">5년 수수료·세금(₩)</th>
+                <th class="py-3 px-3 text-right">5년 실현순손익 합계(₩)</th>
+              </tr>
+            </thead>
+            <tbody id="stats-5y-stock-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card p-5 lg:col-span-2">
           <div class="flex items-center justify-between mb-3">
@@ -527,11 +566,17 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="card p-5">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">종목별 실현 순손익</h2>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">종목별 실현 순손익</h2>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">종목 클릭 → 일자별 내역 이동</span>
+          </div>
           <div class="overflow-x-auto"><table class="w-full"><tbody id="stats-stock-tbody" class="divide-y divide-slate-200"></tbody></table></div>
         </div>
         <div class="card p-5">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">업종별 실현 순손익</h2>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">업종별 실현 순손익</h2>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">업종 클릭 → 일자별 내역 이동</span>
+          </div>
           <div class="overflow-x-auto"><table class="w-full"><tbody id="stats-sector-tbody" class="divide-y divide-slate-200"></tbody></table></div>
         </div>
       </div>
@@ -632,7 +677,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'stock_trading_journal_v10';
+    const STORAGE_KEY = 'stock_trading_journal_v12';
 
     const STOCK_CODE_MAP = {
       '나노신소재': { code: '121600', market: 'KR', sector: '2차전지/소재' },
@@ -731,7 +776,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v9') || localStorage.getItem('stock_trading_journal_v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v11') || localStorage.getItem('stock_trading_journal_v10');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!parsed.marketMeta) parsed.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '저장값' };
@@ -750,6 +795,21 @@
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function isTradeInPeriod(tradeDate, endMode = '2026') {
+      if (endMode === 'ALL') return true;
+      const endYear = parseInt(endMode, 10) || 2026;
+      const startYear = endYear - 4; // 예: 2026 -> 2022~2026 (5년)
+      const y = parseInt((tradeDate || '').slice(0, 4), 10);
+      if (isNaN(y)) return true;
+      return y >= startYear && y <= endYear;
+    }
+
+    function getPeriodLabel(endMode = '2026') {
+      if (endMode === 'ALL') return '전체 기간';
+      const endYear = parseInt(endMode, 10) || 2026;
+      return `5년(${endYear - 4}~${endYear})`;
+    }
 
     function resolveStockCode(stockName, market = 'KR') {
       const s = (stockName || '').trim();
@@ -876,6 +936,43 @@
         return { ...p, curPrice, hasSavedPrice, costKRW, evalKRW, unrealizedPnlKRW, unrealizedRoi };
       });
       return { holdings, tradeResults };
+    }
+
+    /* 종목별 기간(5년/전체) 합계 집계 */
+    function computeStockPeriodSummary(endMode = '2026', tradeResults) {
+      const map = {};
+      state.trades.forEach(t => {
+        if (!isTradeInPeriod(t.date, endMode)) return;
+        const r = tradeResults.get(t.id) || { amountKRW: 0, feeKRW: 0, realizedPnlKRW: null };
+        const key = (t.stock || '').trim();
+        if (!key) return;
+        if (!map[key]) {
+          map[key] = {
+            stock: key,
+            sector: t.sector || '-',
+            buyQty: 0,
+            buyAmtKRW: 0,
+            sellQty: 0,
+            sellAmtKRW: 0,
+            feeKRW: 0,
+            realizedPnlKRW: 0,
+            tradeCount: 0
+          };
+        }
+        const item = map[key];
+        if (t.sector) item.sector = t.sector;
+        item.tradeCount++;
+        item.feeKRW += r.feeKRW || 0;
+        if (t.side === 'BUY') {
+          item.buyQty += Number(t.qty) || 0;
+          item.buyAmtKRW += r.amountKRW || 0;
+        } else {
+          item.sellQty += Number(t.qty) || 0;
+          item.sellAmtKRW += r.amountKRW || 0;
+          if (r.realizedPnlKRW !== null) item.realizedPnlKRW += r.realizedPnlKRW;
+        }
+      });
+      return Object.values(map).sort((a, b) => b.realizedPnlKRW - a.realizedPnlKRW || b.buyAmtKRW - a.buyAmtKRW);
     }
 
     async function fetchJsonWithProxies(targetUrl) {
@@ -1056,7 +1153,6 @@
         </div>`;
       document.getElementById('dash-indices-grid').innerHTML = indexCardsHtml + fxCardHtml;
 
-      // 요약 뷰 카드 채우기
       const hPnlEl = document.getElementById('card-holdings-pnl');
       hPnlEl.textContent = fmtKRW(unrealizedPnl);
       hPnlEl.className = 'text-2xl font-extrabold ' + pnlClass(unrealizedPnl);
@@ -1156,6 +1252,32 @@
     }
 
     /* ---------------- TRADES ---------------- */
+    function openTradesFilteredBy(keyword, filterLabel) {
+      switchTab('trades');
+      document.getElementById('f-side').value = 'ALL';
+      document.getElementById('f-broker').value = 'ALL';
+      document.getElementById('f-market').value = 'ALL';
+      document.getElementById('f-search').value = keyword || '';
+      const banner = document.getElementById('active-filter-banner');
+      if (banner) {
+        banner.textContent = filterLabel || `'${keyword}' 일자별 매매 내역 필터 적용 중`;
+        banner.classList.remove('hidden');
+      }
+      renderTrades();
+      const card = document.getElementById('trades-history-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetTradeFilters() {
+      document.getElementById('f-side').value = 'ALL';
+      document.getElementById('f-broker').value = 'ALL';
+      document.getElementById('f-market').value = 'ALL';
+      document.getElementById('f-search').value = '';
+      const banner = document.getElementById('active-filter-banner');
+      if (banner) banner.classList.add('hidden');
+      renderTrades();
+    }
+
     function toggleSideAndMarket() {
       const side = document.getElementById('t-side').value;
       const isUS = document.getElementById('t-market').value === 'US';
@@ -1210,10 +1332,17 @@
     }
     function renderTrades() {
       const { tradeResults } = computePositionsAndTrades();
+      const periodEnd = document.getElementById('f-5y-end')?.value || '2026';
+      const periodLabel = getPeriodLabel(periodEnd);
       const fs = document.getElementById('f-side').value;
       const fb = document.getElementById('f-broker').value;
       const fm = document.getElementById('f-market').value;
       const q = document.getElementById('f-search').value.trim().toLowerCase();
+      const banner = document.getElementById('active-filter-banner');
+      if (banner && !q && fs === 'ALL' && fb === 'ALL' && fm === 'ALL') {
+        banner.classList.add('hidden');
+      }
+
       const rows = state.trades.filter(t => {
         if (fs !== 'ALL' && t.side !== fs) return false;
         if (fb !== 'ALL' && t.broker !== fb) return false;
@@ -1221,6 +1350,48 @@
         if (q && !(t.stock + (t.sector || '') + (t.memo || '')).toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+
+      // 같은 종목 기간 합계 요약 바 렌더링
+      const summaryBar = document.getElementById('trades-5y-summary-bar');
+      if (summaryBar) {
+        const stockSummaries = computeStockPeriodSummary(periodEnd, tradeResults).filter(item => {
+          if (!q) return true;
+          return (item.stock + item.sector).toLowerCase().includes(q);
+        });
+        if (!stockSummaries.length) {
+          summaryBar.innerHTML = `<p class="text-xs sm:text-sm text-slate-500">${periodLabel} 기준 집계할 종목 내역이 없습니다.</p>`;
+        } else if (stockSummaries.length === 1) {
+          const s = stockSummaries[0];
+          summaryBar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">[${s.stock}] ${periodLabel} 누적 합계</span>
+              <span class="text-xs text-slate-500">총 ${s.tradeCount}건 거래</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs sm:text-sm pt-1">
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">매수 합계</span><b class="text-slate-900">${fmtQty(s.buyQty)}주 · ${fmtKRWPlain(s.buyAmtKRW)}</b></div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">매도 합계</span><b class="text-slate-900">${fmtQty(s.sellQty)}주 · ${fmtKRWPlain(s.sellAmtKRW)}</b></div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">수수료·세금 합계</span><b class="text-slate-700">${fmtKRWPlain(s.feeKRW)}</b></div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">실현 순손익 합계</span><b class="${pnlClass(s.realizedPnlKRW)}">${fmtKRW(s.realizedPnlKRW)}</b></div>
+            </div>`;
+        } else {
+          summaryBar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800">종목별 ${periodLabel} 누적 합계 (클릭 시 해당 종목 일자별 필터)</span>
+              <span class="text-xs text-slate-500">${stockSummaries.length}개 종목</span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              ${stockSummaries.map(s => `
+                <button type="button" onclick="openTradesFilteredBy('${encodeURIComponent(s.stock)}', '${s.stock} · ${periodLabel} 일자별 매매 내역')"
+                  class="shrink-0 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-lg px-3 py-2 text-left transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${s.stock}</span>
+                    <span class="text-xs font-extrabold ${pnlClass(s.realizedPnlKRW)}">${fmtKRW(s.realizedPnlKRW)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">매수 ${fmtKRWPlain(s.buyAmtKRW)} · 매도 ${fmtKRWPlain(s.sellAmtKRW)}</p>
+                </button>`).join('')}
+            </div>`;
+        }
+      }
 
       document.getElementById('trades-tbody').innerHTML = rows.length ? rows.map(t => {
         const res = tradeResults.get(t.id) || { amountKRW: 0, feeKRW: 0, realizedPnlKRW: null };
@@ -1301,6 +1472,29 @@
     /* ---------------- STATS ---------------- */
     function renderStats() {
       const { tradeResults } = computePositionsAndTrades();
+      const periodEnd = document.getElementById('stats-5y-end')?.value || '2026';
+      const periodLabel = getPeriodLabel(periodEnd);
+      const titleEl = document.getElementById('stats-5y-title');
+      if (titleEl) titleEl.textContent = `종목별 ${periodLabel} 매수·매도·실현순손익 합계`;
+
+      const stock5y = computeStockPeriodSummary(periodEnd, tradeResults);
+      document.getElementById('stats-5y-stock-tbody').innerHTML = stock5y.length ? stock5y.map(s => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-3 px-3">
+            <button type="button" onclick="openTradesFilteredBy('${encodeURIComponent(s.stock)}', '${s.stock} · ${periodLabel} 일자별 매매 내역')"
+              class="font-bold text-blue-700 hover:underline text-left">
+              ${s.stock} <span class="text-xs text-slate-400 font-normal">→ 일자별</span>
+            </button>
+          </td>
+          <td class="py-3 px-3 text-slate-700">${s.sector}</td>
+          <td class="py-3 px-3 text-right font-semibold">${fmtQty(s.buyQty)}주</td>
+          <td class="py-3 px-3 text-right font-semibold">${fmtKRWPlain(s.buyAmtKRW)}</td>
+          <td class="py-3 px-3 text-right font-semibold">${fmtQty(s.sellQty)}주</td>
+          <td class="py-3 px-3 text-right font-semibold">${fmtKRWPlain(s.sellAmtKRW)}</td>
+          <td class="py-3 px-3 text-right text-slate-600">${fmtKRWPlain(s.feeKRW)}</td>
+          <td class="py-3 px-3 text-right font-extrabold ${pnlClass(s.realizedPnlKRW)}">${fmtKRW(s.realizedPnlKRW)}</td>
+        </tr>`).join('') : `<tr><td colspan="8" class="py-6 text-center text-slate-500">${periodLabel} 기준 종목 거래 내역이 없습니다.</td></tr>`;
+
       const sells = state.trades.filter(t => t.side === 'SELL' && tradeResults.get(t.id)?.realizedPnlKRW !== null);
 
       const years = [...new Set(sells.map(m => (m.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -1348,10 +1542,23 @@
       document.getElementById('stats-yearly-tbody').innerHTML = renderPeriodRows(groupAgg(t => (t.date || '').slice(0, 4) + '년'));
       document.getElementById('stats-monthly-tbody').innerHTML = renderPeriodRows(groupAgg(t => (t.date || '').slice(0, 7)));
 
-      const renderSimple = (entries) => entries.length ? entries.sort((a, b) => b[1].pnl - a[1].pnl).map(([k, v]) => `
-        <tr><td class="py-3 px-3 font-bold text-slate-900">${k} <span class="text-sm text-slate-500 font-medium">(${v.count}건)</span></td><td class="py-3 px-3 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td></tr>`).join('') : `<tr><td colspan="2" class="py-5 text-center text-slate-500">매도 완료 내역이 없습니다.</td></tr>`;
-      document.getElementById('stats-stock-tbody').innerHTML = renderSimple(groupAgg(t => t.stock));
-      document.getElementById('stats-sector-tbody').innerHTML = renderSimple(groupAgg(t => t.sector));
+      const renderClickableSimple = (entries, kind) => entries.length ? entries.sort((a, b) => b[1].pnl - a[1].pnl).map(([k, v]) => {
+        const safeVal = encodeURIComponent(k);
+        const labelText = kind === 'stock' ? `'${k}' 종목 일자별 매매 내역 보기` : `'${k}' 업종 일자별 매매 내역 보기`;
+        return `
+          <tr class="hover:bg-blue-50/50">
+            <td class="py-3 px-3">
+              <button type="button" onclick="openTradesFilteredBy(decodeURIComponent('${safeVal}'), '${labelText}')"
+                class="font-bold text-blue-700 hover:underline text-left">
+                ${k} <span class="text-sm text-slate-500 font-medium">(${v.count}건)</span> <span class="text-xs text-slate-400 font-normal">→ 일자별 내역</span>
+              </button>
+            </td>
+            <td class="py-3 px-3 text-right font-bold ${pnlClass(v.pnl)}">${fmtKRW(v.pnl)}</td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="2" class="py-5 text-center text-slate-500">매도 완료 내역이 없습니다.</td></tr>`;
+
+      document.getElementById('stats-stock-tbody').innerHTML = renderClickableSimple(groupAgg(t => t.stock), 'stock');
+      document.getElementById('stats-sector-tbody').innerHTML = renderClickableSimple(groupAgg(t => t.sector), 'sector');
     }
 
     /* ---------------- MARKET ---------------- */
