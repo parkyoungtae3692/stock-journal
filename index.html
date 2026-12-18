@@ -85,7 +85,7 @@
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center font-bold text-xl shadow">주</div>
           <div>
             <h1 class="text-lg sm:text-xl font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
-            <p class="text-xs sm:text-sm text-slate-300">예수금·총투입원금·총평가금액 · 신용매수·기간별 이자 · 손익 합산 카드</p>
+            <p class="text-xs sm:text-sm text-slate-300">예수금·총투입원금·총평가금액 · 증권사별 신용이자 차감 · 손익 합산 카드</p>
           </div>
         </button>
         <div class="flex items-center gap-2 flex-wrap">
@@ -129,7 +129,7 @@
     <!-- ===================== TAB 1: DASHBOARD ===================== -->
     <section id="tab-dashboard" class="space-y-6">
 
-      <!-- [NEW] 전체 누적 합산 손익 카드 (실현 손익 + 추정 평가손익 - 신용이자 손실) -->
+      <!-- 전체 누적 합산 손익 카드 (실현 손익 + 추정 평가손익 - 신용이자 손실) -->
       <div class="card p-5 space-y-4 border-indigo-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -152,8 +152,8 @@
           </div>
           <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-400/30">
             <p class="text-xs text-rose-200 font-semibold">③ 누적 신용이자 손실</p>
-            <p id="combo-credit-interest" class="text-xl font-extrabold text-rose-300 mt-1">-0원</p>
-            <p id="combo-credit-interest-sub" class="text-[11px] text-rose-200/80 mt-1">보유 신용 예상 누적이자 0원</p>
+            <p id="combo-credit-interest" class="text-xl font-extrabold text-rose-300 mt-1">0원</p>
+            <p id="combo-credit-interest-sub" class="text-[11px] text-rose-200/80 mt-1">증권사별 잔여 예상 0원</p>
           </div>
           <div class="p-4 rounded-xl bg-indigo-500/25 border border-indigo-400/50">
             <p class="text-xs text-indigo-100 font-bold">최종 합산 순손익 (①+②-③)</p>
@@ -163,7 +163,7 @@
         </div>
       </div>
 
-      <!-- 내 총 자산 요약 카드 (예수금 + 보유종목 매입금액 / 현재종가 평가금액) -->
+      <!-- 내 총 자산 요약 카드 -->
       <div class="card p-5 space-y-4 border-blue-200 bg-gradient-to-br from-white to-slate-50">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -230,7 +230,7 @@
               <p id="card-holdings-pnl" class="text-2xl font-extrabold text-slate-900">0원</p>
               <p id="card-holdings-sub" class="text-sm text-slate-600 mt-1">보유 0종목 · 평가금액 0원</p>
             </div>
-            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">신용매수 표시 및 예상 누적이자 확인</p>
+            <p class="text-xs text-slate-500 pt-2 border-t border-slate-100">신용매수 표시 및 증권사별 잔여 신용이자 확인</p>
           </button>
 
           <button onclick="switchTab('trades')" class="nav-card p-5 text-left flex flex-col justify-between gap-3">
@@ -305,13 +305,12 @@
 
       <div class="card p-5 space-y-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">보유 중인 종목 & 신용매수 예상 누적이자</h2>
-          <p class="text-sm text-slate-500 mt-0.5">'오늘 종가'와 '증권사별 예수금'을 입력하면 총금액이 계산되며, <b>신용</b>으로 매수한 종목은 증권사 기간별 이자율로 예상 누적 이자가 자동 계산됩니다.</p>
+          <h2 class="text-lg font-bold text-slate-900">보유 중인 종목 & 증권사별 잔여 신용이자</h2>
+          <p class="text-sm text-slate-500 mt-0.5"><b>증권사별로 납부한 신용이자</b>(입출금 탭의 '신용이자' 또는 메모에 '신용이자'가 들어간 '출금')는 <b>같은 증권사의 신용 보유종목 예상 이자에서만 차감</b>됩니다.</p>
         </div>
 
         <div id="holdings-summary-banner" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
 
-        <!-- 증권사별 예수금 빠른 입력 -->
         <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center gap-3">
           <span class="text-xs sm:text-sm font-bold text-amber-950 whitespace-nowrap">증권사별 예수금 입력 (₩):</span>
           <div id="holdings-broker-cash-inputs" class="flex flex-wrap gap-3 flex-1"></div>
@@ -331,7 +330,7 @@
                 <th class="py-3 px-3 text-right">매입원금(₩)</th>
                 <th class="py-3 px-3 text-right">추정평가금액(₩)</th>
                 <th class="py-3 px-3 text-right">추정 손익(₩)</th>
-                <th class="py-3 px-3 text-right">예상 신용이자</th>
+                <th class="py-3 px-3 text-right">잔여 신용이자</th>
               </tr>
             </thead>
             <tbody id="holdings-tbody" class="divide-y divide-slate-200"></tbody>
@@ -353,7 +352,6 @@
         </div>
       </div>
 
-      <!-- 보유 중 종목 빠른 매도 선택 바 -->
       <div class="card p-4 bg-amber-50/70 border-amber-200 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -365,7 +363,6 @@
         <div id="quick-sell-holdings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
 
-      <!-- Add Single Buy or Sell Entry Form -->
       <div id="trade-form-card" class="card p-5">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
           <div>
@@ -447,7 +444,6 @@
         <div id="trade-preview-detail" class="mt-3 pt-3 border-t border-slate-100 text-sm text-slate-700 flex flex-wrap gap-x-6 gap-y-1"></div>
       </div>
 
-      <!-- Filter Bar & Table -->
       <div id="trades-history-card" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2 justify-between">
           <div>
@@ -516,7 +512,7 @@
       <div class="card p-5 space-y-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">입출금 및 월별 신용이자(손실) 등록</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">구분에서 <b>신용이자 (손실)</b>를 선택해 매월 지불한 이자 금액을 등록하면 대시보드 합산 손익 카드에서 <b>손실</b>로 자동 차감됩니다.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">구분에서 <b>신용이자 (손실)</b>를 선택하거나 <b>출금</b> 메모에 '신용이자'를 적으면, <b>같은 증권사의 신용 보유종목 예상 이자</b>에서 자동 차감되고 합산 손익 카드에 손실로 반영됩니다.</p>
         </div>
         <form onsubmit="addCashflow(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div>
@@ -587,7 +583,6 @@
         </div>
       </div>
 
-      <!-- 종목별 5년 누적 합계 표 -->
       <div class="card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -955,9 +950,58 @@
       return getBrokerNames().reduce((sum, br) => sum + (Number(cashMap[br]) || 0), 0);
     }
 
-    function getPaidCreditInterestTotal() {
+    // 증권사별 납부 신용이자(구분 '신용이자' 또는 메모에 '신용이자' 포함 '출금')만 해당 증권사 예상 이자에서 차감
+    function computeBrokerCreditInterest(holdings) {
+      const paidByBroker = {};
+      state.cashflows.forEach(c => {
+        const isInterest = c.type === '신용이자' || (c.type === '출금' && /신용이자/.test(c.memo || ''));
+        if (!isInterest) return;
+        const br = c.broker || '미지정';
+        paidByBroker[br] = (paidByBroker[br] || 0) + (Number(c.amount) || 0);
+      });
+
+      const rawByBroker = {};
+      holdings.forEach(h => {
+        if (h.creditType !== 'CREDIT') return;
+        rawByBroker[h.broker] = (rawByBroker[h.broker] || 0) + (Number(h.estInterestKRW) || 0);
+      });
+
+      const summaryByBroker = {};
+      const brokers = new Set([...Object.keys(rawByBroker), ...Object.keys(paidByBroker)]);
+      let totalRaw = 0, totalPaid = 0, totalRemaining = 0;
+
+      brokers.forEach(br => {
+        const raw = rawByBroker[br] || 0;
+        const paid = paidByBroker[br] || 0;
+        const remaining = Math.max(0, raw - paid);
+        const ratio = raw > 0 ? remaining / raw : 0;
+        summaryByBroker[br] = { raw, paid, remaining, ratio };
+        totalRaw += raw;
+        totalPaid += paid;
+        totalRemaining += remaining;
+      });
+
+      const holdingRemainingMap = new Map();
+      holdings.forEach(h => {
+        if (h.creditType !== 'CREDIT') {
+          holdingRemainingMap.set(h.key, 0);
+          return;
+        }
+        const info = summaryByBroker[h.broker] || { ratio: 1 };
+        holdingRemainingMap.set(h.key, (Number(h.estInterestKRW) || 0) * info.ratio);
+      });
+
+      return { summaryByBroker, holdingRemainingMap, totalRaw, totalPaid, totalRemaining };
+    }
+
+    function getPaidCreditInterestTotal(brokerName = null) {
       return state.cashflows
-        .filter(c => c.type === '신용이자')
+        .filter(c => {
+          if (brokerName && c.broker !== brokerName) return false;
+          if (c.type === '신용이자') return true;
+          if (c.type === '출금' && /신용이자/.test(c.memo || '')) return true;
+          return false;
+        })
         .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
     }
 
@@ -1267,9 +1311,10 @@
     /* ---------------- DASHBOARD ---------------- */
     function renderDashboard() {
       const { holdings, tradeResults } = computePositionsAndTrades();
+      const creditSummary = computeBrokerCreditInterest(holdings);
       const totalIn = state.cashflows.filter(c => c.type === '입금' || c.type === '배당').reduce((a, c) => a + c.amount, 0);
       const totalOut = state.cashflows.filter(c => c.type === '출금').reduce((a, c) => a + c.amount, 0);
-      const paidInterest = getPaidCreditInterestTotal();
+      const paidInterest = creditSummary.totalPaid;
       const netDeposit = totalIn - totalOut;
 
       let realizedPnl = 0, totalFees = 0, sellCount = 0;
@@ -1282,13 +1327,11 @@
       const totalCash = getTotalBrokerCash();
       const holdingsCost = holdings.reduce((a, h) => a + h.costKRW, 0);
       const holdingsEval = holdings.reduce((a, h) => a + h.evalKRW, 0);
-      const estHoldingInterest = holdings.reduce((a, h) => a + (h.estInterestKRW || 0), 0);
       const totalInvested = totalCash + holdingsCost;
       const totalValue = totalCash + holdingsEval;
       const totalUnrealizedPnl = totalValue - totalInvested;
       const totalEstRoi = totalInvested > 0 ? (totalUnrealizedPnl / totalInvested) * 100 : 0;
 
-      // 전체 합산 손익 카드 (실현 손익 + 추정 평가손익 - 누적 신용이자 손실)
       const comboTotalPnl = realizedPnl + totalUnrealizedPnl - paidInterest;
       const comboTotalRoi = totalInvested > 0 ? (comboTotalPnl / totalInvested) * 100 : 0;
 
@@ -1301,7 +1344,8 @@
       cuEl.className = 'text-xl font-extrabold mt-1 ' + (totalUnrealizedPnl > 0 ? 'text-rose-300' : (totalUnrealizedPnl < 0 ? 'text-blue-300' : 'text-white'));
 
       document.getElementById('combo-credit-interest').textContent = paidInterest > 0 ? `-${fmtKRWPlain(paidInterest)}` : '0원';
-      document.getElementById('combo-credit-interest-sub').textContent = `보유 신용 예상 누적이자 ${fmtKRWPlain(estHoldingInterest)}`;
+      document.getElementById('combo-credit-interest-sub').textContent =
+        `증권사별 잔여 예상 ${fmtKRWPlain(creditSummary.totalRemaining)} (산출 ${fmtKRWPlain(creditSummary.totalRaw)})`;
 
       const ctEl = document.getElementById('combo-total-pnl');
       ctEl.textContent = fmtKRW(comboTotalPnl);
@@ -1405,20 +1449,29 @@
     /* ---------------- HOLDINGS ---------------- */
     function renderHoldings() {
       const { holdings } = computePositionsAndTrades();
+      const creditSummary = computeBrokerCreditInterest(holdings);
       const totalCash = getTotalBrokerCash();
       const totalCost = holdings.reduce((a, h) => a + h.costKRW, 0);
       const totalEval = holdings.reduce((a, h) => a + h.evalKRW, 0);
-      const estCreditInterest = holdings.reduce((a, h) => a + (h.estInterestKRW || 0), 0);
       const grandCost = totalCash + totalCost;
       const grandEval = totalCash + totalEval;
       const totalUnPnl = grandEval - grandCost;
       const totalUnRoi = grandCost > 0 ? (totalUnPnl / grandCost) * 100 : 0;
 
+      const brokerBreakdownText = Object.entries(creditSummary.summaryByBroker)
+        .filter(([, v]) => v.raw > 0 || v.paid > 0)
+        .map(([br, v]) => `${br}: 잔여 ${fmtKRWPlain(v.remaining)}(납부 -${fmtKRWPlain(v.paid)})`)
+        .join(' · ');
+
       document.getElementById('holdings-summary-banner').innerHTML = `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="text-xs sm:text-sm text-slate-600 font-semibold">총 투입원금 (예수금+매입)</p><p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(grandCost)}</p><p class="text-xs text-slate-500 mt-0.5">매입원금 ${fmtKRWPlain(totalCost)}</p></div>
         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200"><p class="text-xs sm:text-sm text-blue-800 font-semibold">총 평가금액 (예수금+종가)</p><p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(grandEval)}</p><p class="text-xs text-slate-600 mt-0.5">주식평가 ${fmtKRWPlain(totalEval)}</p></div>
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="text-xs sm:text-sm text-slate-600 font-semibold">총 추정 손익 (수익률)</p><p class="text-xl font-extrabold mt-1 ${pnlClass(totalUnPnl)}">${fmtKRW(totalUnPnl)}</p><p class="text-xs font-bold mt-0.5 ${pnlClass(totalUnRoi)}">${totalUnRoi >= 0 ? '+' : ''}${totalUnRoi.toFixed(2)}%</p></div>
-        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200"><p class="text-xs sm:text-sm text-rose-900 font-semibold">보유 신용 예상 누적이자</p><p class="text-xl font-extrabold text-rose-700 mt-1">${estCreditInterest > 0 ? '-' + fmtKRWPlain(estCreditInterest) : '0원'}</p><p class="text-xs text-rose-700/80 mt-0.5">증권사 구간별 이자율 기준</p></div>`;
+        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+          <p class="text-xs sm:text-sm text-rose-900 font-semibold">잔여 예상 신용이자 (증권사별 차감)</p>
+          <p class="text-xl font-extrabold text-rose-700 mt-1">${creditSummary.totalRemaining > 0 ? '-' + fmtKRWPlain(creditSummary.totalRemaining) : '0원'}</p>
+          <p class="text-[11px] text-rose-700/80 mt-0.5 truncate" title="${brokerBreakdownText}">${brokerBreakdownText || '신용 이자 내역 없음'}</p>
+        </div>`;
 
       const cashMap = state.settings.brokerCash || {};
       const hCashWrap = document.getElementById('holdings-broker-cash-inputs');
@@ -1441,8 +1494,9 @@
         const cBadge = h.creditType === 'CREDIT'
           ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">신용</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">현금</span>`;
+        const remInterest = creditSummary.holdingRemainingMap.get(h.key) ?? 0;
         const interestCell = h.creditType === 'CREDIT'
-          ? `<span class="font-bold text-rose-700">-${fmtKRWPlain(h.estInterestKRW)}</span><span class="block text-[11px] text-slate-500">${h.heldDays}일 · 연 ${h.creditRate}%</span>`
+          ? `<span class="font-bold text-rose-700">${remInterest > 0 ? '-' + fmtKRWPlain(remInterest) : '0원'}</span><span class="block text-[11px] text-slate-500">산출 ${fmtKRWPlain(h.estInterestKRW)} · ${h.heldDays}일</span>`
           : `<span class="text-slate-400">-</span>`;
         return `
           <tr class="hover:bg-blue-50/40">
@@ -1720,7 +1774,7 @@
       const totalInterest = getPaidCreditInterestTotal();
       document.getElementById('cashflow-interest-badge').textContent = `누적 신용이자 손실: ${totalInterest > 0 ? '-' + fmtKRWPlain(totalInterest) : '0원'}`;
       document.getElementById('cashflow-tbody').innerHTML = sorted.map(c => {
-        const isInterest = c.type === '신용이자';
+        const isInterest = c.type === '신용이자' || (c.type === '출금' && /신용이자/.test(c.memo || ''));
         const badgeClass = isInterest ? 'bg-rose-100 text-rose-800' : (c.type === '출금' ? 'bg-loss-soft' : 'bg-profit-soft');
         return `
           <tr class="hover:bg-slate-50">
