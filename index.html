@@ -1543,6 +1543,37 @@
       const h = holdings.find(item => item.key === key);
       if (!h) return;
       switchTab('trades');
+      function selectHoldingForSell(encodedKey) {
+  const key = decodeURIComponent(encodedKey);
+  const { holdings } = computePositionsAndTrades();
+  const h = holdings.find(item => item.key === key);
+  if (!h) return;
+  switchTab('trades');
+  document.getElementById('f-side').value = 'ALL';
+  document.getElementById('f-credit').value = 'ALL';
+  document.getElementById('f-broker').value = 'ALL';
+  document.getElementById('f-market').value = 'ALL';
+  document.getElementById('f-search').value = h.stock;
+  const banner = document.getElementById('active-filter-banner');
+  if (banner) {
+    banner.textContent = `'${h.stock}' 매도 준비 · 일자별 내역 필터 적용 중`;
+    banner.classList.remove('hidden');
+  }
+  document.getElementById('t-side').value = 'SELL';
+  document.getElementById('t-credit').value = h.creditType || 'CASH';
+  document.getElementById('t-broker').value = h.broker;
+  document.getElementById('t-market').value = h.market;
+  document.getElementById('t-stock').value = h.stock;
+  document.getElementById('t-sector').value = h.sector || recommendSector(h.stock, h.broker) || '';
+  toggleSideAndMarket();
+  document.getElementById('t-qty').value = formatCommaString(h.qty, true);
+  document.getElementById('t-price').value = h.market === 'US' ? formatCommaString(h.curPrice, true) : formatCommaString(Math.round(h.curPrice), false);
+  if (h.market === 'US') document.getElementById('t-fx').value = formatCommaString(state.settings.defaultFx, true);
+  updateTradePreview();
+  renderTrades();
+  document.getElementById('trade-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('t-qty').focus();
+}
       document.getElementById('t-side').value = 'SELL';
       document.getElementById('t-credit').value = h.creditType || 'CASH';
       document.getElementById('t-broker').value = h.broker;
