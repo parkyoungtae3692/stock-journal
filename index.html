@@ -1559,22 +1559,24 @@
     }
 
     /* ---------------- TRADES ---------------- */
-    function openTradesFilteredBy(keyword, filterLabel) {
-      switchTab('trades');
-      document.getElementById('f-side').value = 'ALL';
-      document.getElementById('f-credit').value = 'ALL';
-      document.getElementById('f-broker').value = 'ALL';
-      document.getElementById('f-market').value = 'ALL';
-      document.getElementById('f-search').value = keyword || '';
-      const banner = document.getElementById('active-filter-banner');
-      if (banner) {
-        banner.textContent = filterLabel || `'${keyword}' 일자별 매매 내역 필터 적용 중`;
-        banner.classList.remove('hidden');
-      }
-      renderTrades();
-      const card = document.getElementById('trades-history-card');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+   function openTradesFilteredBy(keyword, filterLabel) {
+  switchTab('trades');
+  document.getElementById('f-side').value = 'ALL';
+  document.getElementById('f-credit').value = 'ALL';
+  document.getElementById('f-broker').value = 'ALL';
+  document.getElementById('f-market').value = 'ALL';
+  let decoded = keyword || '';
+  try { decoded = decodeURIComponent(decoded); } catch (e) {}
+  document.getElementById('f-search').value = decoded;
+  const banner = document.getElementById('active-filter-banner');
+  if (banner) {
+    banner.textContent = filterLabel || `'${decoded}' 일자별 매매 내역 필터 적용 중`;
+    banner.classList.remove('hidden');
+  }
+  renderTrades();
+  const card = document.getElementById('trades-history-card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
     function resetTradeFilters() {
       document.getElementById('f-side').value = 'ALL';
@@ -1692,7 +1694,7 @@
             </div>
             <div class="flex gap-2 overflow-x-auto pb-1">
               ${stockSummaries.map(s => `
-                <button type="button" onclick="openTradesFilteredBy('${encodeURIComponent(s.stock)}', '${s.stock} · ${periodLabel} 일자별 매매 내역')"
+                <button type="button" onclick="openTradesFilteredBy(decodeURIComponent('${encodeURIComponent(s.stock)}'), '${s.stock} · ${periodLabel} 일자별 매매 내역')"
                   class="shrink-0 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-lg px-3 py-2 text-left transition">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold text-slate-900">${s.stock}</span>
