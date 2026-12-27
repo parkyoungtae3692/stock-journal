@@ -2010,22 +2010,52 @@
     function exportJSON() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `stock_journal_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
-    function importJSON(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed.trades || !parsed.cashflows) throw new Error('형식 오류');
-          if (!parsed.currentPrices) parsed.currentPrices = {};
-          if (!parsed.stockSectorMap) parsed.stockSectorMap = { ...KNOWN_STOCK_SECTORS };
-          if (!parsed.brokerLastSectorMap) parsed.brokerLastSectorMap = {};
-          if (!parsed.settings.brokerCash) parsed.settings.brokerCash = {};
-          state = parsed; saveState(); syncBrokerSelects(); refreshStockDatalist(); renderDashboard();
-          alert('백업 데이터를 불러왔습니다!');
-        } catch (err) { alert('올바른 JSON 백업 파일이 아닙니다.'); }
-      };
-      reader.readAsText(file);
+   function importJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const candidateTrades =
+        Array.isArray(parsed) ? parsed :
+        Array.isArray(parsed.trades) ? parsed.trades :
+        Array.isArray(parsed.data?.trades) ? parsed.data.trades :
+        Array.isArray(parsed.items) ? parsed.items : null;
+
+      if (!candidateTrades) throw new Error('거래 배열 없음');
+
+      const base = (!Array.isArray(parsed) && parsed.data && typeof parsed.data === 'object')
+        ? { ...parsed.data }
+        : (!Array.isArray(parsed) && typeof parsed === 'object' ? { ...parsed } : {});
+
+      base.trades = candidateTrades;
+      base.cashflows = Array.isArray(base.cashflows) ? base.cashflows : [];
+      if (!base.settings) base.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+      if (!base.settings.brokers) base.settings.brokers = JSON.parse(JSON.stringify(DEFAULT_DATA.settings.brokers));
+      if (!base.settings.brokerCash) base.settings.brokerCash = {};
+      if (!base.currentPrices) base.currentPrices = {};
+      if (!base.stockSectorMap) base.stockSectorMap = { ...KNOWN_STOCK_SECTORS };
+      if (!base.brokerLastSectorMap) base.brokerLastSectorMap = {};
+      if (!base.indices) base.indices = JSON.parse(JSON.stringify(DEFAULT_INDICES));
+      if (!base.marketMeta) base.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '백업복원' };
+
+      state = base;
+      saveState();
+      syncBrokerSelects();
+      refreshStockDatalist();
+      renderDashboard();
+      renderHoldings();
+      renderQuickSellHoldings();
+      renderTrades();
+      renderCashflows();
+      alert(`복원 완료: 매매 ${state.trades.length}건, 입출금/이자 ${state.cashflows.length}건`);
+    } catch (err) {
+      alert('JSON 형식을 읽을 수 없습니다. 파일 앞부분 키 이름을 확인해 주세요.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
     }
     function exportCSV() {
       const { tradeResults } = computePositionsAndTrades();
