@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>주식 매매일지 & 자산 원장 (신용·이자 통합)</title>
+  <title>주식 매매일지 & 자산 원장 (자동 연도 이월 · 신용이자 통합)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
@@ -12,7 +12,7 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
-      font-size: 15px;
+      font-size: 16px;
     }
     .text-profit { color: #e11d48; }
     .bg-profit-soft { background-color: #ffe4e6; color: #be123c; }
@@ -55,7 +55,7 @@
       color: #334155;
       background: #f8fafc;
       white-space: nowrap;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
     table td {
       white-space: nowrap;
@@ -85,7 +85,7 @@
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center font-bold text-xl shadow">주</div>
           <div>
             <h1 class="text-lg sm:text-xl font-bold leading-tight">주식 매매일지 & 자산 원장</h1>
-            <p class="text-xs sm:text-sm text-slate-300">예수금·총투입원금·총평가금액 · 증권사별 신용이자 차감 · 손익 합산 카드</p>
+            <p class="text-xs sm:text-sm text-slate-300">자동 연도 이월 · 증권사별 신용이자 차감 · 신용매매 손익 비교</p>
           </div>
         </button>
         <div class="flex items-center gap-2 flex-wrap">
@@ -129,7 +129,7 @@
     <!-- ===================== TAB 1: DASHBOARD ===================== -->
     <section id="tab-dashboard" class="space-y-6">
 
-      <!-- 전체 누적 합산 손익 카드 (실현 손익 + 추정 평가손익 - 신용이자 손실) -->
+      <!-- 전체 누적 합산 손익 카드 -->
       <div class="card p-5 space-y-4 border-indigo-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -162,6 +162,12 @@
           </div>
         </div>
       </div>
+
+      <!-- 자동 연도 이월 카드 (매년 전년도 12월 31일 마감 기준 → 올해 기초 금액) -->
+      <div id="year-opening-card" class="card p-5 space-y-3 border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white"></div>
+
+      <!-- 신용 매매 수익 vs 신용이자 손익 비교 카드 (신용 이력이 있거나 보유 중이면 항상 표시) -->
+      <div id="credit-compare-card" class="hidden card p-5 space-y-3 border-rose-200 bg-gradient-to-br from-rose-50/70 to-white"></div>
 
       <!-- 내 총 자산 요약 카드 -->
       <div class="card p-5 space-y-4 border-blue-200 bg-gradient-to-br from-white to-slate-50">
@@ -451,11 +457,7 @@
             <p id="active-filter-banner" class="hidden text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-md px-2.5 py-1 mt-1 inline-block"></p>
           </div>
           <div class="flex flex-wrap gap-2 items-center">
-            <select id="f-5y-end" onchange="renderTrades()" class="text-sm py-1.5 font-semibold" title="5년 기간 기준 끝 연도">
-              <option value="2026" selected>5년 합계 (2022~2026)</option>
-              <option value="2025">5년 합계 (2021~2025)</option>
-              <option value="ALL">전체 기간 합계</option>
-            </select>
+            <select id="f-5y-end" onchange="renderTrades()" class="text-sm py-1.5 font-semibold" title="5년 기간 기준 끝 연도"></select>
             <select id="f-side" onchange="renderTrades()" class="text-sm py-1.5">
               <option value="ALL">매수+매도 전체</option>
               <option value="BUY">매수만 보기</option>
@@ -512,7 +514,7 @@
       <div class="card p-5 space-y-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">입출금 및 월별 신용이자(손실) 등록</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">구분에서 <b>신용이자 (손실)</b>를 선택하거나 <b>출금</b> 메모에 '신용이자'를 적으면, <b>같은 증권사의 신용 보유종목 예상 이자</b>에서 자동 차감되고 합산 손익 카드에 손실로 반영됩니다.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">구분에서 <b>신용이자 (손실)</b>를 선택하거나 <b>출금</b> 메모에 '신용이자'를 적으면, <b>같은 증권사의 신용 보유종목 예상 이자</b>에서 자동 차감되고 신용매매 순손익 비교에 반영됩니다.</p>
         </div>
         <form onsubmit="addCashflow(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div>
@@ -575,18 +577,14 @@
         <button onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-800">← 대시보드로 돌아가기</button>
         <div class="flex items-center gap-2">
           <label class="text-sm font-bold text-slate-700">종목별 5년 합계 기간:</label>
-          <select id="stats-5y-end" onchange="renderStats()" class="text-sm py-1.5 px-3 font-bold bg-white">
-            <option value="2026" selected>최근 5년 (2022~2026)</option>
-            <option value="2025">2021~2025년 (5년)</option>
-            <option value="ALL">전체 기간 누적</option>
-          </select>
+          <select id="stats-5y-end" onchange="renderStats()" class="text-sm py-1.5 px-3 font-bold bg-white"></select>
         </div>
       </div>
 
       <div class="card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="stats-5y-title" class="text-base sm:text-lg font-extrabold text-slate-900">종목별 5년(2022~2026) 매수·매도·실현순손익 합계</h2>
+            <h2 id="stats-5y-title" class="text-base sm:text-lg font-extrabold text-slate-900">종목별 5년 매수·매도·실현순손익 합계</h2>
             <p class="text-xs sm:text-sm text-slate-500">종목명을 클릭하면 해당 종목의 일자별 매매 내역으로 이동합니다.</p>
           </div>
           <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">종목 클릭 → 일자별 내역 보기</span>
@@ -776,6 +774,7 @@
 
   <script>
     const STORAGE_KEY = 'stock_trading_journal_v14';
+    const CURRENT_YEAR = new Date().getFullYear();
 
     const DEFAULT_CREDIT_TIERS = [
       { label: '1~7일', maxDays: 7, rate: 5.4 },
@@ -915,6 +914,25 @@
       return { interest, rate };
     }
 
+    // 매년 자동으로 현재 연도 기준 5년 드롭다운 옵션을 생성
+    function populatePeriodSelects() {
+      const ids = ['f-5y-end', 'stats-5y-end'];
+      const years = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = years.map((y, idx) =>
+          `<option value="${y}" ${(!prev && idx === 0) ? 'selected' : ''}>5년 합계 (${y - 4}~${y})</option>`
+        ).join('') + `<option value="ALL">전체 기간 합계</option>`;
+        if (prev && (prev === 'ALL' || years.map(String).includes(prev))) {
+          el.value = prev;
+        } else {
+          el.value = String(CURRENT_YEAR);
+        }
+      });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('stock_trading_journal_v13') || localStorage.getItem('stock_trading_journal_v12');
@@ -950,7 +968,7 @@
       return getBrokerNames().reduce((sum, br) => sum + (Number(cashMap[br]) || 0), 0);
     }
 
-    // 증권사별 납부 신용이자(구분 '신용이자' 또는 메모에 '신용이자' 포함 '출금')만 해당 증권사 예상 이자에서 차감
+    // 증권사별 납부 신용이자 차감 + 신용매매 이력 유무 계산
     function computeBrokerCreditInterest(holdings) {
       const paidByBroker = {};
       state.cashflows.forEach(c => {
@@ -1005,6 +1023,87 @@
         .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
     }
 
+    // 전년도(targetYear - 1) 12월 31일 마감 자산을 자동으로 올해 기초 금액으로 이월
+    function computeYearOpeningBalance(targetYear = CURRENT_YEAR) {
+      const cutoffDate = `${targetYear - 1}-12-31`;
+      const bMap = state.settings.brokers;
+      const defaultFx = state.settings.defaultFx || 1475;
+
+      const priorTrades = [...state.trades]
+        .filter(t => (t.date || '') <= cutoffDate)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.id - b.id);
+
+      const posMap = {};
+      let priorRealizedPnl = 0;
+
+      for (const t of priorTrades) {
+        const cType = t.creditType === 'CREDIT' ? 'CREDIT' : 'CASH';
+        const key = `${t.broker}__${t.market}__${t.stock}__${cType}`;
+        if (!posMap[key]) {
+          posMap[key] = {
+            key, broker: t.broker, market: t.market, stock: t.stock, sector: t.sector,
+            creditType: cType, qty: 0, avgPrice: 0, avgFx: defaultFx, firstBuyDate: t.date
+          };
+        }
+        const pos = posMap[key];
+        const b = bMap[t.broker] || { krFee: 0.015, krTax: 0.18, usFee: 0.07, secFee: 0.00278 };
+        const fx = t.market === 'US' ? (Number(t.fx) || defaultFx) : 1;
+
+        if (t.side === 'BUY') {
+          if (pos.qty <= 0) pos.firstBuyDate = t.date;
+          const buyAmtKRW = t.qty * t.price * fx;
+          const buyFeeKRW = buyAmtKRW * ((t.market === 'KR' ? b.krFee : b.usFee) / 100);
+          const newQty = pos.qty + t.qty;
+          if (t.market === 'US') {
+            const totalPrevUsd = pos.qty * pos.avgPrice;
+            const newUsd = totalPrevUsd + t.qty * t.price;
+            pos.avgPrice = newQty > 0 ? newUsd / newQty : 0;
+            pos.avgFx = newUsd > 0 ? (pos.qty * pos.avgPrice * pos.avgFx + t.qty * t.price * fx) / newUsd : fx;
+          } else {
+            pos.avgPrice = newQty > 0 ? (pos.qty * pos.avgPrice + buyAmtKRW + buyFeeKRW) / newQty : 0;
+          }
+          pos.qty = newQty;
+        } else {
+          const sellQty = Math.min(t.qty, pos.qty > 0 ? pos.qty : t.qty);
+          const sellAmtKRW = t.qty * t.price * fx;
+          const sellFeeKRW = t.market === 'KR' ? sellAmtKRW * ((b.krFee + b.krTax) / 100) : sellAmtKRW * ((b.usFee + b.secFee) / 100);
+          const costBasisKRW = t.market === 'US' ? sellQty * pos.avgPrice * (pos.avgFx || fx) : sellQty * pos.avgPrice;
+          priorRealizedPnl += (sellAmtKRW - costBasisKRW) - sellFeeKRW;
+          pos.qty = Math.max(0, pos.qty - t.qty);
+          if (pos.qty === 0) pos.avgPrice = 0;
+        }
+      }
+
+      const openingHoldings = Object.values(posMap).filter(p => p.qty > 0.00001).map(p => {
+        const fxBuy = p.market === 'US' ? (p.avgFx || defaultFx) : 1;
+        const costKRW = p.qty * p.avgPrice * fxBuy;
+        const heldDays = p.creditType === 'CREDIT' ? daysBetween(p.firstBuyDate, cutoffDate) : 0;
+        const estInterest = p.creditType === 'CREDIT' ? calcCreditInterest(costKRW, p.broker, heldDays).interest : 0;
+        return { ...p, costKRW, heldDays, estInterest };
+      });
+
+      const priorCashflows = state.cashflows.filter(c => (c.date || '') <= cutoffDate);
+      const priorPaidInterest = priorCashflows
+        .filter(c => c.type === '신용이자' || (c.type === '출금' && /신용이자/.test(c.memo || '')))
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      const openingStockCost = openingHoldings.reduce((s, h) => s + h.costKRW, 0);
+      const openingRawInterest = openingHoldings.reduce((s, h) => s + h.estInterest, 0);
+      const openingRemainingInterest = Math.max(0, openingRawInterest - priorPaidInterest);
+      const openingCash = getTotalBrokerCash();
+
+      return {
+        targetYear,
+        cutoffDate,
+        openingHoldings,
+        openingStockCost,
+        openingCash,
+        priorRealizedPnl,
+        priorPaidInterest,
+        openingRemainingInterest
+      };
+    }
+
     function updateBrokerCash(brokerName, val) {
       if (!state.settings.brokerCash) state.settings.brokerCash = {};
       const num = parseNum(val);
@@ -1014,18 +1113,18 @@
       if (!document.getElementById('tab-holdings').classList.contains('hidden')) renderHoldings();
     }
 
-    function isTradeInPeriod(tradeDate, endMode = '2026') {
+    function isTradeInPeriod(tradeDate, endMode = String(CURRENT_YEAR)) {
       if (endMode === 'ALL') return true;
-      const endYear = parseInt(endMode, 10) || 2026;
+      const endYear = parseInt(endMode, 10) || CURRENT_YEAR;
       const startYear = endYear - 4;
       const y = parseInt((tradeDate || '').slice(0, 4), 10);
       if (isNaN(y)) return true;
       return y >= startYear && y <= endYear;
     }
 
-    function getPeriodLabel(endMode = '2026') {
+    function getPeriodLabel(endMode = String(CURRENT_YEAR)) {
       if (endMode === 'ALL') return '전체 기간';
-      const endYear = parseInt(endMode, 10) || 2026;
+      const endYear = parseInt(endMode, 10) || CURRENT_YEAR;
       return `5년(${endYear - 4}~${endYear})`;
     }
 
@@ -1169,7 +1268,7 @@
       return { holdings, tradeResults };
     }
 
-    function computeStockPeriodSummary(endMode = '2026', tradeResults) {
+    function computeStockPeriodSummary(endMode = String(CURRENT_YEAR), tradeResults) {
       const map = {};
       state.trades.forEach(t => {
         if (!isTradeInPeriod(t.date, endMode)) return;
@@ -1297,6 +1396,7 @@
         btn.classList.toggle('active', btn.dataset.tab === tab);
         btn.classList.toggle('text-slate-300', btn.dataset.tab !== tab);
       });
+      populatePeriodSelects();
       syncBrokerSelects();
       refreshStockDatalist();
       if (tab === 'dashboard') renderDashboard();
@@ -1318,10 +1418,24 @@
       const netDeposit = totalIn - totalOut;
 
       let realizedPnl = 0, totalFees = 0, sellCount = 0;
+      let creditRealizedPnl = 0, creditTradeCount = 0;
       state.trades.forEach(t => {
         const r = tradeResults.get(t.id);
-        if (r) { totalFees += r.feeKRW; if (t.side === 'SELL' && r.realizedPnlKRW !== null) { realizedPnl += r.realizedPnlKRW; sellCount++; } }
+        if (t.creditType === 'CREDIT') creditTradeCount++;
+        if (r) {
+          totalFees += r.feeKRW;
+          if (t.side === 'SELL' && r.realizedPnlKRW !== null) {
+            realizedPnl += r.realizedPnlKRW;
+            sellCount++;
+            if (t.creditType === 'CREDIT') creditRealizedPnl += r.realizedPnlKRW;
+          }
+        }
       });
+      const creditHoldingsCount = holdings.filter(h => h.creditType === 'CREDIT').length;
+      const creditUnrealizedPnl = holdings.filter(h => h.creditType === 'CREDIT').reduce((a, h) => a + h.unrealizedPnlKRW, 0);
+      const hasCreditActivity = creditTradeCount > 0 || creditHoldingsCount > 0 || paidInterest > 0;
+      const creditNetPnl = creditRealizedPnl + creditUnrealizedPnl - paidInterest;
+
       const roi = netDeposit > 0 ? (realizedPnl / netDeposit) * 100 : 0;
 
       const totalCash = getTotalBrokerCash();
@@ -1351,6 +1465,75 @@
       ctEl.textContent = fmtKRW(comboTotalPnl);
       ctEl.className = 'text-2xl font-extrabold mt-1 ' + (comboTotalPnl > 0 ? 'text-rose-300' : (comboTotalPnl < 0 ? 'text-blue-300' : 'text-white'));
       document.getElementById('combo-total-roi').textContent = `총 투입원금 대비 ${comboTotalRoi >= 0 ? '+' : ''}${comboTotalRoi.toFixed(2)}%`;
+
+      // 자동 연도 이월 카드 렌더링 (매년 전년도 12월 31일 마감 → 올해 기초 금액)
+      const opening = computeYearOpeningBalance(CURRENT_YEAR);
+      const openingCard = document.getElementById('year-opening-card');
+      if (openingCard) {
+        openingCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">${opening.targetYear}년 기초 금액 (${opening.cutoffDate} 마감 자동 이월)</h2>
+              <p class="text-xs sm:text-sm text-emerald-900/80">해가 바뀔 때마다 전년도 말 기준 보유 종목 원금·예수금·누적 실현손익·이월 잔여 신용이자가 자동으로 넘어옵니다.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">이월 보유 ${opening.openingHoldings.length}종목</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+              <p class="text-xs text-slate-600 font-semibold">${opening.targetYear} 기초 주식 매입원금</p>
+              <p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(opening.openingStockCost)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+              <p class="text-xs text-slate-600 font-semibold">${opening.targetYear} 기초 예수금</p>
+              <p class="text-xl font-extrabold text-slate-900 mt-1">${fmtKRWPlain(opening.openingCash)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-emerald-200">
+              <p class="text-xs text-slate-600 font-semibold">${opening.targetYear - 1} 누적 실현손익(이월)</p>
+              <p class="text-xl font-extrabold mt-1 ${pnlClass(opening.priorRealizedPnl)}">${fmtKRW(opening.priorRealizedPnl)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+              <p class="text-xs text-rose-800 font-semibold">${opening.targetYear} 이월 잔여 신용이자</p>
+              <p class="text-xl font-extrabold text-rose-700 mt-1">${opening.openingRemainingInterest > 0 ? '-' + fmtKRWPlain(opening.openingRemainingInterest) : '0원'}</p>
+            </div>
+          </div>`;
+      }
+
+      // 신용 매매 수익 vs 신용이자 손익 비교 카드 (신용 매매 내역이 있으면 항상 표시)
+      const creditCard = document.getElementById('credit-compare-card');
+      if (creditCard) {
+        if (hasCreditActivity) {
+          creditCard.classList.remove('hidden');
+          creditCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-rose-950">신용 매매 수익 vs 신용이자 손익 비교</h2>
+                <p class="text-xs sm:text-sm text-rose-900/80">신용으로 매매한 거래가 있을 때 항상 표시됩니다. 지급한 신용이자를 빼고 실제로 남았는지 바로 확인하세요.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">신용거래 ${creditTradeCount}건 · 보유 ${creditHoldingsCount}종목</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                <p class="text-xs text-slate-600 font-semibold">신용 매도 실현손익</p>
+                <p class="text-xl font-extrabold mt-1 ${pnlClass(creditRealizedPnl)}">${fmtKRW(creditRealizedPnl)}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                <p class="text-xs text-slate-600 font-semibold">신용 보유 추정 평가손익</p>
+                <p class="text-xl font-extrabold mt-1 ${pnlClass(creditUnrealizedPnl)}">${fmtKRW(creditUnrealizedPnl)}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                <p class="text-xs text-rose-800 font-semibold">누적 납부 신용이자</p>
+                <p class="text-xl font-extrabold text-rose-700 mt-1">${paidInterest > 0 ? '-' + fmtKRWPlain(paidInterest) : '0원'}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">잔여 예상 ${fmtKRWPlain(creditSummary.totalRemaining)}</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-100/70 border border-rose-300">
+                <p class="text-xs text-rose-950 font-bold">신용매매 순손익 (이자 차감 후)</p>
+                <p class="text-xl font-extrabold mt-1 ${pnlClass(creditNetPnl)}">${fmtKRW(creditNetPnl)}</p>
+              </div>
+            </div>`;
+        } else {
+          creditCard.classList.add('hidden');
+        }
+      }
 
       document.getElementById('total-card-cost').textContent = fmtKRWPlain(totalInvested);
       document.getElementById('total-card-cost-sub').textContent = `예수금 ${fmtKRWPlain(totalCash)} + 매입원금 ${fmtKRWPlain(holdingsCost)}`;
@@ -1673,7 +1856,7 @@
     }
     function renderTrades() {
       const { tradeResults } = computePositionsAndTrades();
-      const periodEnd = document.getElementById('f-5y-end')?.value || '2026';
+      const periodEnd = document.getElementById('f-5y-end')?.value || String(CURRENT_YEAR);
       const periodLabel = getPeriodLabel(periodEnd);
       const fs = document.getElementById('f-side').value;
       const fc = document.getElementById('f-credit').value;
@@ -1743,7 +1926,7 @@
     }
 
     function downloadSampleCSV() {
-      const sample = '\uFEFF날짜,구분,결제구분,증권사,시장,종목명,업종,수량,체결단가,환율,메모\n2026-12-18,매수,신용,키움증권,KR,삼성전자,반도체,10,75000,1,신용 1차 매수\n2026-10-20,매도,현금,키움증권,KR,삼성전자,반도체,20,81000,1,전량 익절';
+      const sample = `\uFEFF날짜,구분,결제구분,증권사,시장,종목명,업종,수량,체결단가,환율,메모\n${CURRENT_YEAR}-01-05,매수,신용,키움증권,KR,삼성전자,반도체,10,75000,1,신용 1차 매수\n${CURRENT_YEAR}-02-20,매도,현금,키움증권,KR,삼성전자,반도체,20,81000,1,전량 익절`;
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv;charset=utf-8;' })); a.download = '매매일지_샘플.csv'; a.click();
     }
     function importCSV(e) {
@@ -1804,7 +1987,7 @@
     /* ---------------- STATS ---------------- */
     function renderStats() {
       const { tradeResults } = computePositionsAndTrades();
-      const periodEnd = document.getElementById('stats-5y-end')?.value || '2026';
+      const periodEnd = document.getElementById('stats-5y-end')?.value || String(CURRENT_YEAR);
       const periodLabel = getPeriodLabel(periodEnd);
       const titleEl = document.getElementById('stats-5y-title');
       if (titleEl) titleEl.textContent = `종목별 ${periodLabel} 매수·매도·실현순손익 합계`;
@@ -1828,7 +2011,7 @@
       const sells = state.trades.filter(t => t.side === 'SELL' && tradeResults.get(t.id)?.realizedPnlKRW !== null);
 
       const years = [...new Set(sells.map(m => (m.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-      if (!years.length) years.push(String(new Date().getFullYear()));
+      if (!years.length) years.push(String(CURRENT_YEAR));
       const yf = document.getElementById('stats-year-filter');
       const curY = yf.value && years.includes(yf.value) ? yf.value : years[0];
       yf.innerHTML = years.map(y => `<option value="${y}" ${y === curY ? 'selected' : ''}>${y}년</option>`).join('');
@@ -2010,52 +2193,52 @@
     function exportJSON() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `stock_journal_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
-   function importJSON(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      const candidateTrades =
-        Array.isArray(parsed) ? parsed :
-        Array.isArray(parsed.trades) ? parsed.trades :
-        Array.isArray(parsed.data?.trades) ? parsed.data.trades :
-        Array.isArray(parsed.items) ? parsed.items : null;
+    function importJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const candidateTrades =
+            Array.isArray(parsed) ? parsed :
+            Array.isArray(parsed.trades) ? parsed.trades :
+            Array.isArray(parsed.data?.trades) ? parsed.data.trades :
+            Array.isArray(parsed.items) ? parsed.items : null;
 
-      if (!candidateTrades) throw new Error('거래 배열 없음');
+          if (!candidateTrades) throw new Error('거래 배열 없음');
 
-      const base = (!Array.isArray(parsed) && parsed.data && typeof parsed.data === 'object')
-        ? { ...parsed.data }
-        : (!Array.isArray(parsed) && typeof parsed === 'object' ? { ...parsed } : {});
+          const base = (!Array.isArray(parsed) && parsed.data && typeof parsed.data === 'object')
+            ? { ...parsed.data }
+            : (!Array.isArray(parsed) && typeof parsed === 'object' ? { ...parsed } : {});
 
-      base.trades = candidateTrades;
-      base.cashflows = Array.isArray(base.cashflows) ? base.cashflows : [];
-      if (!base.settings) base.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
-      if (!base.settings.brokers) base.settings.brokers = JSON.parse(JSON.stringify(DEFAULT_DATA.settings.brokers));
-      if (!base.settings.brokerCash) base.settings.brokerCash = {};
-      if (!base.currentPrices) base.currentPrices = {};
-      if (!base.stockSectorMap) base.stockSectorMap = { ...KNOWN_STOCK_SECTORS };
-      if (!base.brokerLastSectorMap) base.brokerLastSectorMap = {};
-      if (!base.indices) base.indices = JSON.parse(JSON.stringify(DEFAULT_INDICES));
-      if (!base.marketMeta) base.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '백업복원' };
+          base.trades = candidateTrades;
+          base.cashflows = Array.isArray(base.cashflows) ? base.cashflows : [];
+          if (!base.settings) base.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+          if (!base.settings.brokers) base.settings.brokers = JSON.parse(JSON.stringify(DEFAULT_DATA.settings.brokers));
+          if (!base.settings.brokerCash) base.settings.brokerCash = {};
+          if (!base.currentPrices) base.currentPrices = {};
+          if (!base.stockSectorMap) base.stockSectorMap = { ...KNOWN_STOCK_SECTORS };
+          if (!base.brokerLastSectorMap) base.brokerLastSectorMap = {};
+          if (!base.indices) base.indices = JSON.parse(JSON.stringify(DEFAULT_INDICES));
+          if (!base.marketMeta) base.marketMeta = { fxUpdatedAt: null, indexUpdatedAt: null, sourceLabel: '백업복원' };
 
-      state = base;
-      saveState();
-      syncBrokerSelects();
-      refreshStockDatalist();
-      renderDashboard();
-      renderHoldings();
-      renderQuickSellHoldings();
-      renderTrades();
-      renderCashflows();
-      alert(`복원 완료: 매매 ${state.trades.length}건, 입출금/이자 ${state.cashflows.length}건`);
-    } catch (err) {
-      alert('JSON 형식을 읽을 수 없습니다. 파일 앞부분 키 이름을 확인해 주세요.');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-}
+          state = base;
+          saveState();
+          populatePeriodSelects();
+          syncBrokerSelects();
+          refreshStockDatalist();
+          renderDashboard();
+          renderHoldings();
+          renderQuickSellHoldings();
+          renderTrades();
+          renderCashflows();
+          alert(`복원 완료: 매매 ${state.trades.length}건, 입출금/이자 ${state.cashflows.length}건`);
+        } catch (err) {
+          alert('JSON 형식을 읽을 수 없습니다. 파일 앞부분 키 이름을 확인해 주세요.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     }
     function exportCSV() {
       const { tradeResults } = computePositionsAndTrades();
@@ -2071,6 +2254,7 @@
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('t-date').value = today;
     document.getElementById('c-date').value = today;
+    populatePeriodSelects();
     syncBrokerSelects();
     refreshStockDatalist();
     toggleSideAndMarket();
